@@ -74,7 +74,8 @@ jobs:
     if: needs.launch-health.outputs.unhealthy == 'true'
     runs-on: ubuntu-latest
     environment: FF
-    timeout-minutes: 45
+    # Native catch-up (~35 min med Nemlig enkeltvis) + re-import (~15 min) når ikke under 45.
+    timeout-minutes: 80
     env:
       GOMA_IMPORT_ENABLED: 'false'
       GROCERY_SUPABASE_URL: ${{ secrets.GROCERY_SUPABASE_URL }}

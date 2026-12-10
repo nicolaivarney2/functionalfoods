@@ -59,8 +59,17 @@ async function request(path: string, accept: string): Promise<string> {
   throw lastError
 }
 
+/** Nemlig svarede med en HTML-side, hvor vi ventede JSON. */
+export class NemligNotJsonError extends Error {
+  constructor(readonly path: string) {
+    super(`Nemlig svarede HTML i stedet for JSON: ${path}`)
+  }
+}
+
 async function getJson<T>(path: string): Promise<T> {
-  return JSON.parse(await request(path, 'application/json, text/plain, */*')) as T
+  const body = await request(path, 'application/json, text/plain, */*')
+  if (body.trimStart().startsWith('<')) throw new NemligNotJsonError(path.split('?')[0])
+  return JSON.parse(body) as T
 }
 
 /** Kører `fn` over `items` med fast parallelitet og pause mellem kald. */
@@ -158,6 +167,15 @@ export async function fetchNemligPageGroups(url: string): Promise<string[]> {
   return productGroupIdsFromPage(await getJson(`${url}${sep}GetAsJson=1`))
 }
 
+async function categoryPagesServeHtml(url: string): Promise<boolean> {
+  try {
+    await fetchNemligPageGroups(url)
+    return false
+  } catch (err) {
+    return err instanceof NemligNotJsonError
+  }
+}
+
 export async function fetchNemligGroupProducts(
   session: NemligSession,
   groupId: string,
@@ -226,6 +244,13 @@ export async function fetchNemligCatalog(
   let pages = nemligCategoryPages(await fetchNemligMenu(session))
   if (options.maxPages) pages = pages.slice(0, options.maxPages)
   log(`kategorisider: ${pages.length}`)
+
+  // Nemligs nye frontend (dec. 2026) sender /dagligvarer/... videre til /kategori/... som HTML.
+  // Så giver ingen side JSON, og varerne hentes i stedet enkeltvis fra sitemap'et.
+  if (pages.length > 0 && !options.skipSitemap && (await categoryPagesServeHtml(pages[0].url))) {
+    log(`kategorisiderne svarer HTML (flyttet af Nemlig) — springer lister over, bruger sitemap`)
+    pages = []
+  }
 
   const groupDepartment = new Map<string, string>()
   await mapPolitely(pages, async (page) => {
