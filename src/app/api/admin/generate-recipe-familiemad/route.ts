@@ -81,7 +81,8 @@ export async function POST(request: NextRequest) {
       if (Array.isArray(categories)) {
         return categories.some((cat: string) => 
           cat?.toLowerCase().includes('familiemad') || 
-          cat?.toLowerCase().includes('familie')
+          cat?.toLowerCase().includes('familie') ||
+          cat?.toLowerCase().includes('kalorietælling')
         )
       }
       return false
@@ -135,7 +136,7 @@ JSON-struktur (obligatorisk):
   "total_time": "string (total tid i minutter)",
   "tags": {
     "course": ["string array (f.eks. 'Aftensmad')"],
-    "cuisine": ["string array (f.eks. 'Familiemad')"]
+    "cuisine": ["string array (f.eks. 'Dansk')"]
   },
   "ingredients_flat": [
     {
@@ -352,7 +353,7 @@ JSON-struktur (obligatorisk):
   "total_time": "string (total tid i minutter)",
   "tags": {
     "course": ["string array (f.eks. 'Aftensmad')"],
-    "cuisine": ["string array (f.eks. 'Familiemad')"]
+    "cuisine": ["string array (f.eks. 'Dansk')"]
   },
   "ingredients_flat": [
     {

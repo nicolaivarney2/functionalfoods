@@ -200,6 +200,7 @@ export default function Home() {
         flexitarian: 'Fleksitarisk',
         '5-2-diet': '5:2 Diæt',
         familiemad: 'Kalorietælling',
+        kalorietælling: 'Kalorietælling',
         family: 'Kalorietælling',
         'proteinrig-kost': 'Proteinrig kost',
         'meal-prep': 'Proteinrig kost',
@@ -220,8 +221,9 @@ export default function Home() {
         'anti-inflammatory': '/anti-inflammatory/opskrifter',
         flexitarian: '/flexitarian/opskrifter',
         '5-2-diet': '/5-2-diet/opskrifter',
-        familiemad: '/familie/opskrifter',
-        family: '/familie/opskrifter',
+        familiemad: '/kalorietaelling/opskrifter',
+        kalorietælling: '/kalorietaelling/opskrifter',
+        family: '/kalorietaelling/opskrifter',
         'proteinrig-kost': '/proteinrig-kost/opskrifter',
         'meal-prep': '/proteinrig-kost/opskrifter',
       }
@@ -276,7 +278,7 @@ export default function Home() {
     { name: 'ANTI-INFLAMMATORISK', icon: '🌿', suitsYou: 'Vil ren, uforarbejdet mad', href: '/anti-inflammatory/opskrifter' },
     { name: 'FLEKSITARISK', icon: '🥬', suitsYou: 'Vil spise plante-fokuseret med fleksibilitet', href: '/flexitarian/opskrifter' },
     { name: '5:2 DIÆT', icon: '⏰', suitsYou: 'Vil fastedage ind i hverdagen', href: '/5-2-diet/opskrifter' },
-    { name: 'KALORIETÆLLING', icon: '👨‍👩‍👧‍👦', suitsYou: 'Vil spise med familien og styre energien', href: '/familie/opskrifter' },
+    { name: 'KALORIETÆLLING', icon: '👨‍👩‍👧‍👦', suitsYou: 'Vil spise almindelig mad med familien og tælle kalorier', href: '/kalorietaelling/opskrifter' },
   ]
 
   const vaegttabOmrader = [

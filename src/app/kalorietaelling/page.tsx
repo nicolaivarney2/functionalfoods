@@ -25,7 +25,7 @@ export default function KalorietaellingHubPage() {
           >
             <div className="inline-flex items-center gap-2 bg-sky-100 text-sky-900 px-4 py-2 rounded-full text-sm font-medium mb-6">
               <Calculator className="w-4 h-4" />
-              Kalorietælling · normal mad · planlagt energi
+              Kalorietælling · almindelig familiemad · planlagt energi
             </div>
 
             <h1 className="text-5xl md:text-7xl font-bold mb-8 text-gray-900 leading-tight">
@@ -41,6 +41,12 @@ export default function KalorietaellingHubPage() {
               daglige kaloriebehov, en <strong>præcis madplan</strong>, en <strong>personlig indkøbsliste</strong> ud fra
               tilbud - og derefter skal du &quot;bare&quot; følge planen og spise sundt. Kalorier, makroer og mikro er lagt ind,
               før ugen starter.
+            </p>
+
+            <p className="text-lg md:text-xl mb-8 text-gray-700 max-w-3xl mx-auto leading-relaxed">
+              Kalorietælling hos os er <strong>almindelig mad</strong>. Det er sund, familievenlig hverdagsmad, som hele familien
+              kan spise med på. Du laver en sund madplan til familien og tæller kalorierne for din egen portion. Ingen
+              specialkost og ingen ekstra gryde ved siden af.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
@@ -122,7 +128,7 @@ export default function KalorietaellingHubPage() {
             </Link>
 
             <Link
-              href="/familie/opskrifter"
+              href="/kalorietaelling/opskrifter"
               className="group bg-white border-2 border-gray-100 rounded-3xl p-8 hover:border-green-200 hover:shadow-xl transition-all duration-500 transform hover:-translate-y-2"
             >
               <div className="flex items-center gap-4 mb-6">

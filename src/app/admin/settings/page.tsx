@@ -152,7 +152,7 @@ export default function AdminSettingsPage() {
         'Anti-inflammatorisk',
         'Fleksitarisk',
         '5:2 diæt',
-        'Familiemad',
+        'Kalorietælling',
         'Low carb'
       ])
     }

@@ -66,8 +66,8 @@ const extendedDietaryCategories = [
   {
     id: 'Familiemad',
     name: 'Kalorietælling',
-    slug: 'familie',
-    description: 'Normal familiemad med planlagte kalorier og fuld næring',
+    slug: 'kalorietaelling',
+    description: 'Almindelig, familievenlig mad med udregnede kalorier og fuld næring',
     color: 'bg-blue-500',
     icon: '👨‍👩‍👧‍👦',
     imageUrl: '/images/categories/familie.webp',

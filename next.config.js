@@ -8,6 +8,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/familie/opskrifter',
+        destination: '/kalorietaelling/opskrifter',
+        permanent: true,
+      },
+      {
         source: '/familie/vægttab',
         destination: '/kalorietaelling/vaegttab',
         permanent: true,

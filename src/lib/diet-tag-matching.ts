@@ -9,7 +9,7 @@ const DIET_MATCH_ALIASES: Record<string, readonly string[]> = {
   flexitarian: ['fleksitarisk'],
   mediterranean: ['middelhavskost', 'middelhavsk', 'middelhavsk kost'],
   'lchf-paleo': ['lchf', 'paleo', 'lchf paleo', 'lchf/paleo'],
-  familiemad: ['familie mad', 'familie-mad', 'sense'],
+  familiemad: ['kalorietælling', 'kalorietaelling', 'familie mad', 'familie-mad', 'sense'],
   'proteinrig-kost': ['proteinrig kost'],
   'glp-1': ['glp 1', 'glp-1 kost'],
   '5-2': ['5:2', '5 2'],
@@ -37,6 +37,8 @@ const DIET_QUERY_TO_CANONICAL_IDS: Record<string, readonly string[]> = {
   lchf: ['lchf-paleo'],
   paleo: ['lchf-paleo'],
   'glp-1 kost': ['glp-1'],
+  kalorietælling: ['familiemad'],
+  kalorietaelling: ['familiemad'],
 }
 
 export function cleanDietTag(s: string): string {

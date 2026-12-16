@@ -135,6 +135,7 @@ const DIETARY_LABELS: Record<string, string> = {
   sense: 'Sense',
   'glp-1': 'GLP-1',
   familiemad: 'Kalorietælling',
+  kalorietælling: 'Kalorietælling',
   'lchf-paleo': 'LCHF/Paleo'
 }
 

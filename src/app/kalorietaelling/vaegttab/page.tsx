@@ -205,7 +205,7 @@ export default function KalorietaellingVaegttabPage() {
           <h2 className="text-4xl md:text-5xl font-bold mb-8 text-white">Kom i gang</h2>
           <div className="flex flex-col sm:flex-row gap-4 justify-center flex-wrap">
             <Link
-              href="/familie/opskrifter"
+              href="/kalorietaelling/opskrifter"
               className="bg-white text-sky-600 px-8 py-4 rounded-2xl font-semibold text-lg hover:shadow-xl flex items-center gap-2 justify-center"
             >
               Se opskrifter

@@ -7,8 +7,9 @@ import RecipeCard from '@/components/RecipeCard'
 import RecipeSignupMidGridCta, { buildRecipeSlotsWithMidCta } from '@/components/RecipeSignupMidGridCta'
 import MobileRecipeFilterBar from '@/components/MobileRecipeFilterBar'
 import { Recipe } from '@/types/recipe'
+import { recipeMatchesFamilieCategories } from '@/lib/recipe-diet-matcher'
 
-export default function FamilieRecipesPage() {
+export default function KalorietaellingRecipesPage() {
   const [isVisible, setIsVisible] = useState(false)
   const [allRecipes, setAllRecipes] = useState<Recipe[]>([])
   const [filteredRecipes, setFilteredRecipes] = useState<Recipe[]>([])
@@ -34,28 +35,12 @@ export default function FamilieRecipesPage() {
           const recipes = responseData.recipes || responseData
           console.log(`✅ Loaded ${recipes.length} recipes from API`)
           
-          // Filter for familie/familiemad recipes
-          // Tag name is "Familiemad" (capital F) according to recipe-tag-mapper.ts
-          const familieRecipes = recipes.filter((recipe: Recipe) => {
-            if (!recipe.dietaryCategories || !Array.isArray(recipe.dietaryCategories)) {
-              return false
-            }
-            const hasFamilie = recipe.dietaryCategories.some(cat => {
-              if (!cat) return false
-              const catLower = cat.toLowerCase().trim()
-              return catLower === 'familiemad' || 
-                     catLower.includes('familiemad') ||
-                     catLower === 'familie' ||
-                     catLower.includes('familie') ||
-                     catLower === 'family' ||
-                     catLower.includes('family')
-            })
-            return hasFamilie
-          })
-          
-          console.log(`👨‍👩‍👧‍👦 Found ${familieRecipes.length} familie recipes out of ${recipes.length} total`)
+          // Kalorietælling-mærket, og det gamle «Familiemad»
+          const familieRecipes = recipes.filter((recipe: Recipe) => recipeMatchesFamilieCategories(recipe))
+
+          console.log(`👨‍👩‍👧‍👦 Found ${familieRecipes.length} kalorietælling recipes out of ${recipes.length} total`)
           if (familieRecipes.length === 0 && recipes.length > 0) {
-            console.log('⚠️ No familie recipes found. Sample dietaryCategories from first 5 recipes:')
+            console.log('⚠️ No kalorietælling recipes found. Sample dietaryCategories from first 5 recipes:')
             recipes.slice(0, 5).forEach((r: Recipe, i: number) => {
               console.log(`  Recipe ${i + 1} (${r.title}):`, r.dietaryCategories)
             })
@@ -180,8 +165,8 @@ export default function FamilieRecipesPage() {
             </h1>
             
             <p className="text-xl md:text-2xl mb-8 text-gray-600 max-w-4xl mx-auto leading-relaxed">
-              Almindelig familiemad med udregnet energi og næring — stort udvalg af gratis opskrifter,<br />
-              der er nemme at lave og passer til fælles bord.
+              Almindelig, familievenlig hverdagsmad med udregnede kalorier og næring.<br />
+              Hele familien spiser det samme, og du tæller kalorierne for din egen portion.
             </p>
           </div>
         </div>
@@ -310,7 +295,7 @@ export default function FamilieRecipesPage() {
             <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {buildRecipeSlotsWithMidCta(filteredRecipes, 30).map((slot) =>
                 slot.type === 'cta' ? (
-                  <RecipeSignupMidGridCta key="familie-recipe-grid-signup-cta" />
+                  <RecipeSignupMidGridCta key="kalorietaelling-recipe-grid-signup-cta" />
                 ) : (
                   <div
                     key={slot.recipe.id}

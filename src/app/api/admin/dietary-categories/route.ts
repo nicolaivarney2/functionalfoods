@@ -13,7 +13,7 @@ const DEFAULT_DIETARY_CATEGORIES = [
   'Anti-inflammatorisk',
   'Fleksitarisk',
   '5:2 diæt',
-  'Familiemad',
+  'Kalorietælling',
   'Low carb',
   'Kombi-familiemad', // Opskrift med kartofler/ris/pasta, kan bruges i keto-familie
   'Kombi-keto' // Keto opskrift, kan bruges i familiemad

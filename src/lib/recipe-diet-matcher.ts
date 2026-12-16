@@ -15,13 +15,15 @@ export function recipeMatchesDiet(recipe: { dietaryCategories?: unknown }, dietF
   return recipeTagsMatchDietQuery(cats, dietFilter)
 }
 
-/** Same idea as /familie/opskrifter — broader than exact tag "Familiemad". */
+/** Kalorietælling-listen. Tæller både det nye mærke og det gamle «Familiemad». */
 export function recipeMatchesFamilieCategories(recipe: { dietaryCategories?: unknown }): boolean {
   if (!Array.isArray(recipe.dietaryCategories)) return false
   return recipe.dietaryCategories.some((cat) => {
     if (typeof cat !== 'string') return false
     const catLower = cat.toLowerCase().trim()
     return (
+      catLower.includes('kalorietælling') ||
+      catLower.includes('kalorietaelling') ||
       catLower === 'familiemad' ||
       catLower.includes('familiemad') ||
       catLower === 'familie' ||

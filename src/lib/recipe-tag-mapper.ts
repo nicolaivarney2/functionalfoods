@@ -5,7 +5,7 @@
 
 export function getDietaryCategories(category: string): string[] {
   const categoryMap: Record<string, string[]> = {
-    'familiemad': ['Familiemad'],
+    'familiemad': ['Kalorietælling'],
     'keto': ['Keto'],
     'sense': ['Sense'],
     'glp-1': ['GLP-1 kost'],
