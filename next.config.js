@@ -17,7 +17,8 @@ const nextConfig = {
         destination: '/blog/kalorietaelling/:slug',
         permanent: true,
       },
-$1
+      {
+        source: '/familie/opskrifter',
         destination: '/kalorietaelling/opskrifter',
         permanent: true,
       },
