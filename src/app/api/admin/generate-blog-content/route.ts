@@ -176,14 +176,14 @@ Teksten må gerne have lidt personlighed og varme. Den skal føles skrevet af et
 - Praktiske råd til at spare tid og penge
 - Danske proteinrige opskrifter`,
     
-    'Familiemad': `Du er ekspert i sund familieernæring. Fokuser på:
-- Sunde opskrifter hele familien kan lide
-- Praktiske råd til at få børn til at spise sundt
-- Budget-venlige familieopskrifter
-- Danske familiemad traditioner og moderne tilpasninger`
+    'Kalorietælling': `Du er ekspert i vægttab med kalorietælling på almindelig familiemad. Fokuser på:
+- Kalorieunderskud og realistiske portioner
+- Almindelig, familievenlig hverdagsmad som hele familien spiser
+- At tælle kalorier for sin egen portion uden at lave særskilt mad
+- Danske hverdagsretter med udregnet energi`
   }
 
-  const categoryPrompt = categorySpecificPrompts[category] || categorySpecificPrompts['Keto']
+  const categoryPrompt = categorySpecificPrompts[category === 'Familiemad' ? 'Kalorietælling' : category] || categorySpecificPrompts['Keto']
   
   return `${basePrompt}
 

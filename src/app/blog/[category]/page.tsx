@@ -139,13 +139,13 @@ const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
       'Guides og artikler om intermittent fasting og 5:2 – plus opskrifter og inspiration.',
     showRecipes: true,
   },
-  familie: {
+  kalorietaelling: {
     name: 'Kalorietælling',
     emoji: '👨‍👩‍👧‍👦',
     bgColor: '#EFF6FF',
-    introTitle: 'Kalorietælling og familiemad — uden regneark hver aften.',
+    introTitle: 'Kalorietælling – almindelig familiemad til vægttab.',
     introLead:
-      'Guides og artikler om planlagte kalorier, hverdagsretter og balance når børn og voksne spiser sammen.',
+      'Guides og artikler om vægttab med almindelig mad: hele familien spiser det samme, og du tæller kalorierne for din egen portion.',
     showRecipes: true,
   },
   'proteinrig-kost': {

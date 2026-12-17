@@ -227,8 +227,8 @@ export default function KalorietaellingHubPage() {
                 </ul>
                 <p className="text-sm text-gray-500 mt-6">
                   Blog med hverdag, vaner og inspiration:{' '}
-                  <Link href="/blog/familie" className="text-sky-700 font-medium hover:underline">
-                    /blog/familie
+                  <Link href="/blog/kalorietaelling" className="text-sky-700 font-medium hover:underline">
+                    /blog/kalorietaelling
                   </Link>
                 </p>
               </div>

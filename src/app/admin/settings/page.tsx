@@ -318,7 +318,7 @@ export default function AdminSettingsPage() {
           <li>Gå til <a href="https://platform.openai.com/assistants" target="_blank" rel="noopener noreferrer" className="underline">platform.openai.com/assistants</a></li>
           <li>Opret 8 forskellige Assistants - en for hver kategori:</li>
           <ul className="list-disc list-inside ml-4 mt-2 space-y-1">
-            <li><strong>Familiemad:</strong> "Familiemad Recipe Generator"</li>
+            <li><strong>Kalorietælling:</strong> "Familiemad Recipe Generator"</li>
             <li><strong>Keto:</strong> "Keto Recipe Generator"</li>
             <li><strong>Sense:</strong> "Sense Recipe Generator"</li>
             <li><strong>Paleo:</strong> "Paleo/LCHF Recipe Generator"</li>

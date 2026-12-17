@@ -244,7 +244,6 @@ export default function AdminPublishingPage() {
       setDietaryCategories([
         'Keto', 'Sense', 'GLP-1 kost', 'Proteinrig kost', 'Anti-inflammatorisk',
         'Fleksitarisk', '5:2 diæt', 'Kalorietælling', 'Low carb',
-        'Kombi-familiemad', 'Kombi-keto'
       ])
     }
   }

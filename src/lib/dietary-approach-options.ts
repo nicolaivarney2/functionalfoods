@@ -12,7 +12,7 @@ export const DIETARY_APPROACH_OPTIONS = [
   {
     id: 'familiemad',
     name: 'Kalorietælling',
-    desc: 'Almindelig familiemad med planlagte kalorier og fuld næring — hele familien kan spise med',
+    desc: 'Almindelig familiemad til vægttab — hele familien spiser med, og du tæller kalorierne for din egen portion',
   },
 ] as const
 

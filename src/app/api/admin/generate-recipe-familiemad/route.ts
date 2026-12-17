@@ -161,7 +161,7 @@ JSON-struktur (obligatorisk):
     const baseMessages = [
       {
         role: "system",
-        content: `Du er FunctionalFoods opskriftsassistent for Familiemad. Skriv altid på dansk.
+        content: `Du er FunctionalFoods opskriftsassistent for Kalorietælling (almindelig familiemad til vægttab). Skriv altid på dansk.
 
 Formål: Generér familievenlige opskrifter der passer til familier i hverdagen. FOKUSÉR PÅ RETTER SOM BØRN VIL SPISE — ikke voksen-gastro som hovedvinkel. Smag og køkken må gerne være internationale (mild karry, ramen-inspireret, quesadilla, teriyaki (sødt i måde), tikka-mild …), så længe det er realistisk og børnevenligt.
 
@@ -272,7 +272,7 @@ Format: "<p><strong>Voksen-twist (valgfrit):</strong></p><ul><li>Forslag 1</li><
       },
       {
         role: "user",
-        content: sourceUserPrompt || `Generer en NY og UNIK Familiemad opskrift der er FULDSTÆNDIG forskellig fra eksisterende opskrifter.
+        content: sourceUserPrompt || `Generer en NY og UNIK Kalorietælling-opskrift der er FULDSTÆNDIG forskellig fra eksisterende opskrifter.
 
 KRITISK: Denne opskrift skal være UNIK - ikke bare en lille variation af en eksisterende opskrift.
 - Vælg en HELT ANDEN ret-type end eksisterende opskrifter
@@ -295,7 +295,7 @@ ${parameterInstructions}
 EKSISTERENDE OPSKRIFTER (undgå at duplikere eller ligne disse - vælg noget HELT ANDET):
 ${existingRecipeInfo.length > 0 
   ? existingRecipeInfo.map(r => `- ${r.title}${r.ingredients ? ` (${r.ingredients})` : ''}`).join('\n')
-  : '(Ingen eksisterende Familiemad opskrifter - du har frit valg)'}
+  : '(Ingen eksisterende Kalorietælling-opskrifter - du har frit valg)'}
 
 FORSLAG TIL VARIATION (brug disse som inspiration, ikke direkte kopi - BALANCER mellem pasta, ris og kartofler):
 - Italienske pasta-retter: spaghetti bolognese, spaghetti med kødsovs, pasta carbonara, penne med tomatsauce, lasagne, pasta med kylling, pasta med fisk, pasta med grøntsager

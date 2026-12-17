@@ -19,6 +19,7 @@ const LIST_ENV_BY_CATEGORY: Record<string, string> = {
   'glp-1': 'LOOPS_MAILING_LIST_GLP_1',
   flexitarian: 'LOOPS_MAILING_LIST_FLEXITARIAN',
   familie: 'LOOPS_MAILING_LIST_FAMILIE',
+  kalorietaelling: 'LOOPS_MAILING_LIST_FAMILIE',
   'anti-inflammatory': 'LOOPS_MAILING_LIST_ANTI_INFLAMMATORY',
   '5-2-diet': 'LOOPS_MAILING_LIST_5_2_DIET',
   'proteinrig-kost': 'LOOPS_MAILING_LIST_PROTEINRIG_KOST',

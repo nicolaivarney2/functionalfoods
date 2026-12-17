@@ -102,10 +102,10 @@ const VARIANTS: Record<string, NewsletterVariant> = {
     accentTo: '#15803d',
     borderColor: '#86efac',
   },
-  familie: {
-    headline: 'Kalorietælling uden regneark hver aften',
+  kalorietaelling: {
+    headline: 'Kalorietælling – almindelig familiemad til vægttab',
     subline:
-      'Planlagte kalorier og familiemad der fungerer, når tiden er knap — og børn er ved bordet.',
+      'Hele familien spiser det samme, og du tæller kalorierne for din egen portion. Ingen specialkost.',
     perks: [
       'Klare tal — mindre gætteri',
       'Samme ret til børn og voksne',
@@ -167,13 +167,14 @@ function normalizeSlug(slug: string | undefined): string {
 
 export function getNewsletterVariant(categorySlug?: string): NewsletterVariant {
   const key = normalizeSlug(categorySlug)
+  if (key === 'familie') return VARIANTS.kalorietaelling
   if (key && VARIANTS[key]) return VARIANTS[key]
   return DEFAULT
 }
 
 /** Miljø-nøgle pr. kategori: NEXT_PUBLIC_NEWSLETTER_FORM_KETO, NEXT_PUBLIC_NEWSLETTER_FORM_SENSE, … */
 export function getNewsletterFormAction(categorySlug?: string): string {
-  const key = normalizeSlug(categorySlug).replace(/-/g, '_')
+  const key = normalizeSlug(categorySlug).replace(/^kalorietaelling$/, 'familie').replace(/-/g, '_')
   const env = process.env as Record<string, string | undefined>
   if (key) {
     const specific = env[`NEXT_PUBLIC_NEWSLETTER_FORM_${key.toUpperCase()}`]

@@ -2794,7 +2794,7 @@ export default function MadbudgetPage() {
     }
     
     if (!validateDietaryApproaches()) {
-      alert('Voksne skal have samme kostretning, eller mindst én skal være på kalorietælling (familiemad) hvis der er børn')
+      alert('Voksne skal have samme kostretning, eller mindst én skal være på kalorietælling, hvis der er børn')
       return
     }
     

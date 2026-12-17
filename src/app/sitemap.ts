@@ -24,7 +24,7 @@ const blogCategoryFallbacks = [
   'flexitarian',
   '5-2-diet',
   'proteinrig-kost',
-  'familie',
+  'kalorietaelling',
   'mentalt',
 ]
 

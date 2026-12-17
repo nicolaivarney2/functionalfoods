@@ -21,7 +21,7 @@ const RECIPE_CATEGORIES: RecipeCategory[] = [
   {
     id: 'familiemad',
     name: 'Kalorietælling',
-    description: 'Almindelig familiemad med planlagte kalorier — hele familien',
+    description: 'Almindelig familiemad til vægttab — hele familien spiser med',
     icon: '👨‍👩‍👧‍👦',
     color: 'bg-blue-500',
     difficulty: 'Easy'

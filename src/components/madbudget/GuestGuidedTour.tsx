@@ -350,8 +350,8 @@ export default function GuestGuidedTour({
                   <div>
                     <h4 className="text-base font-semibold text-gray-900">Mad-niche for madplanen</h4>
                     <p className="mt-1 text-sm text-gray-600">
-                      Functional Foods handler om vægttab med den kostretning, der passer til dig — ikke
-                      bare familiemad. Hele planen filtreres efter niche.
+                      Functional Foods handler om vægttab med den kostretning, der passer til dig. Hele
+                      planen filtreres efter niche.
                     </p>
                   </div>
                 </div>
@@ -573,7 +573,7 @@ export default function GuestGuidedTour({
                   <FeatureItem
                     icon={<Scale size={16} />}
                     title="Vægttab først"
-                    desc="Profiler, kalorier og protein mod dit mål — ikke generisk familiemad."
+                    desc="Profiler, kalorier og protein mod dit mål."
                   />
                   <FeatureItem
                     icon={<Target size={16} />}

@@ -8,7 +8,16 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: '/familie/opskrifter',
+        source: '/blog/familie',
+        destination: '/blog/kalorietaelling',
+        permanent: true,
+      },
+      {
+        source: '/blog/familie/:slug',
+        destination: '/blog/kalorietaelling/:slug',
+        permanent: true,
+      },
+$1
         destination: '/kalorietaelling/opskrifter',
         permanent: true,
       },

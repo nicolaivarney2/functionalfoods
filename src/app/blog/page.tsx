@@ -9,7 +9,7 @@ const BLOG_CATEGORIES = [
   { slug: 'flexitarian', name: 'Fleksitarisk', description: 'Mere plantebaseret hverdag med fleksibilitet.' },
   { slug: '5-2-diet', name: '5:2 Diæt', description: 'Intermittent fasting og praktisk hverdagsstruktur.' },
   { slug: 'proteinrig-kost', name: 'Proteinrig kost', description: 'Proteinrige valg til mæthed og muskelbevarelse.' },
-  { slug: 'familie', name: 'Kalorietælling', description: 'Familievenlig madplan, kalorier og hverdagsbalance.' },
+  { slug: 'kalorietaelling', name: 'Kalorietælling', description: 'Almindelig familiemad til vægttab – hele familien spiser med.' },
   { slug: 'mentalt', name: 'Mentalt', description: 'Adfærd, vaner og motivation i et langsigtet vægttab.' },
 ]
 
