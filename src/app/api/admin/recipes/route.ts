@@ -67,13 +67,37 @@ export async function GET(request: NextRequest) {
       ? recipesQuery.order('publishedAt', { ascending: false, nullsFirst: false })
       : recipesQuery.order('updatedAt', { ascending: false })
 
+    // Uden page/limit vil admin-siderne have alle opskrifter. Supabase giver højst
+    // 1000 rækker pr. kald, så vi henter i bidder, til der ikke er flere.
+    const wantsAll = !searchParams.has('page') && !searchParams.has('limit')
+    if (wantsAll) {
+      const all: unknown[] = []
+      for (let from = 0; ; from += MAX_ADMIN_PAGE_SIZE) {
+        let chunkQuery = supabase.from('recipes').select(selectCols)
+        chunkQuery = sortByPublished
+          ? chunkQuery.order('publishedAt', { ascending: false, nullsFirst: false })
+          : chunkQuery.order('updatedAt', { ascending: false })
+        // id som sidste sortering, så bidderne ikke overlapper ved ens tidspunkter
+        const { data, error } = await chunkQuery
+          .order('id', { ascending: true })
+          .range(from, from + MAX_ADMIN_PAGE_SIZE - 1)
+        if (error) {
+          console.error('❌ Error fetching recipes:', error)
+          return NextResponse.json({ error: 'Failed to fetch recipes' }, { status: 500 })
+        }
+        all.push(...(data || []))
+        if (!data || data.length < MAX_ADMIN_PAGE_SIZE) break
+      }
+      return NextResponse.json({ recipes: all, page: 0, limit: all.length, hasMore: false })
+    }
+
     const { data: recipes, error } = await recipesQuery.range(offset, offset + limit - 1)
-    
+
     if (error) {
       console.error('❌ Error fetching recipes:', error)
       return NextResponse.json({ error: 'Failed to fetch recipes' }, { status: 500 })
     }
-    
+
     return NextResponse.json({
       recipes: recipes || [],
       page,
