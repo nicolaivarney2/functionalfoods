@@ -548,7 +548,10 @@ function formatFreshHerbName(baseName: string): string {
 }
 
 function jarSpiceHerbName(name: string): string | null {
-  const stripped = name.trim().replace(/^(?:frisk(?:e)?|t[øo]rrede?|t[øo]rret)\s+/i, '')
+  const stripped = name
+    .trim()
+    .replace(/^(?:frisk(?:e|hakket|hakkede)?|t[øo]rrede?|t[øo]rret|st[øo]dt)\s+/i, '')
+    .replace(/[\s-]*(?:blade|bladene|blad|kviste|kvist|stilke)$/i, '')
   const base = getFreshHerbBaseName(stripped)
   if (!base || !JAR_SPICE_HERBS.has(base)) return null
   return base === 'purloeg' ? 'purløg' : base
@@ -831,7 +834,7 @@ function normalizeOneAiIngredient(raw: AiIngredientInput): AiIngredientOutput {
 export function normalizeAiRecipeIngredients(ingredients: AiIngredientInput[]): AiIngredientOutput[] {
   if (!Array.isArray(ingredients)) return []
 
-  return ingredients.flatMap((raw) => {
+  const normalized = ingredients.flatMap((raw) => {
     const compoundParts = trySplitCompoundName(String(raw.name || ''))
     if (compoundParts) {
       const partCount = compoundParts.length
@@ -853,6 +856,48 @@ export function normalizeAiRecipeIngredients(ingredients: AiIngredientInput[]): 
     const name = ingredient.name.trim().toLowerCase()
     return name.length > 0 && name !== 'ingrediens'
   })
+  return mergeJarSpiceDuplicates(dropInstructionWordIngredients(normalized))
+}
+
+const INSTRUCTION_WORDS = /\b(?:(?:kogt|kogte|tilberedt)\s+)?(?:efter|ifølge|jf\.?)?\s*(?:vejledning(?:en)?|anvisning(?:en)?|instruktion(?:er|en)?)(?:\s+på\s+pakken)?\b|\bse\s+pakken\b/gi
+
+/**
+ * AI'en skriver nogle gange en vejledning som ingrediens ("vejledning ris").
+ * Ordet fjernes. Er resten tom eller allerede på listen (ris ⊂ basmatiris), fjernes linjen.
+ */
+function dropInstructionWordIngredients(list: AiIngredientOutput[]): AiIngredientOutput[] {
+  return list.flatMap((ingredient, index) => {
+    if (!/vejledning|anvisning|instruktion|se\s+pakken/i.test(ingredient.name)) return [ingredient]
+    const rest = ingredient.name.replace(INSTRUCTION_WORDS, ' ').replace(/[,\s]+/g, ' ').trim().toLowerCase()
+    if (!rest) return []
+    const duplicate = list.some((other, otherIndex) => {
+      if (otherIndex === index) return false
+      const otherName = other.name.trim().toLowerCase()
+      return otherName === rest || otherName.endsWith(rest) || otherName.startsWith(`${rest} `)
+    })
+    return duplicate ? [] : [{ ...ingredient, name: rest }]
+  })
+}
+
+/** Samme krydderi fra glas to gange (fx tørret og "frisk" koriander) bliver én linje. */
+function mergeJarSpiceDuplicates(list: AiIngredientOutput[]): AiIngredientOutput[] {
+  const seen = new Map<string, AiIngredientOutput>()
+  const out: AiIngredientOutput[] = []
+  for (const ingredient of list) {
+    const herb = jarSpiceHerbName(ingredient.name)
+    if (!herb || ingredient.unit !== 'tsk') {
+      out.push(ingredient)
+      continue
+    }
+    const existing = seen.get(herb)
+    if (!existing) {
+      seen.set(herb, ingredient)
+      out.push(ingredient)
+      continue
+    }
+    existing.amount = Math.min(1, Math.max(existing.amount, ingredient.amount))
+  }
+  return out
 }
 
 function stripCelsiusMentions(text: string): string {
@@ -1221,10 +1266,19 @@ function weavePrepNotesIntoInstructions(
   return [prep, ...rest]
 }
 
+const JAR_HERB_PATTERN = 'persille|basilikum|timian|mynte|koriander|dild|oregano|rosmarin|purløg'
+
+/** Trin må ikke bede om friske krydderurter, når ingredienslisten har tørret. */
+function dropFreshHerbWords(text: string): string {
+  return text
+    .replace(new RegExp(`\\b(?:friske?|friskhakkede?)\\s+(${JAR_HERB_PATTERN})(?:blade|bladene|blad)?\\b`, 'gi'), '$1')
+    .replace(new RegExp(`\\b(${JAR_HERB_PATTERN})(?:blade|bladene)\\b`, 'gi'), '$1')
+}
+
 function rewriteCreamTags(text: string): string {
   return text.replace(/\[\[ing:\s*([^\]#]+?)\s*(#\d+)?\]\]/gi, (full, raw: string, hash?: string) => {
     const spice = jarSpiceHerbName(raw)
-    if (spice) return `[[ing:${spice}${hash || ''}]]`
+    if (spice) return `[[ing:${spice}]]`
     const tomato = raw.trim().toLowerCase().replace(/\s+/g, ' ')
     if (/^cherry[\s-]*tomater?$/.test(tomato) || /^cherrytomater?$/.test(tomato)) {
       return `[[ing:cherrytomater${hash || ''}]]`
@@ -1261,7 +1315,7 @@ export function normalizeAiRecipeInstructions(
 
   const cleaned = instructions.map((raw) => ({
     ...raw,
-    instruction: rewriteCreamTags(stripCelsiusMentions(String(raw.instruction || ''))),
+    instruction: dropFreshHerbWords(rewriteCreamTags(stripCelsiusMentions(String(raw.instruction || '')))),
     tips: raw.tips ? stripCelsiusMentions(String(raw.tips)) : raw.tips ?? null,
   }))
 

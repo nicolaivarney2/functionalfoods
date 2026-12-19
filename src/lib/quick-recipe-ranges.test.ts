@@ -22,6 +22,6 @@ describe('quickRecipeRangeInstruction', () => {
     assert.match(quickRecipeRangeInstruction('glp1'), /Fiber-fokus 0–3/)
     assert.match(quickRecipeRangeInstruction('glp1'), /mæthedsprofil 0–3/)
     assert.match(quickRecipeRangeInstruction('familiemad'), /One-pot 0–3/)
-    assert.match(quickRecipeRangeInstruction('familiemad'), /Børnefavorit 0–3/)
+    assert.match(quickRecipeRangeInstruction('familiemad'), /Hverdagsklassiker 0–3/)
   })
 })

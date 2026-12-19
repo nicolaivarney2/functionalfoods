@@ -186,3 +186,43 @@ describe('normalizeAiRecipeInstructions', () => {
     assert.doesNotMatch(steps[0].instruction, /frisk persille/)
   })
 })
+
+describe('krydderurter og vejlednings-linjer', () => {
+  it('gør friske korianderblade til tørret koriander', () => {
+    const names = normalizeAiRecipeIngredients([
+      { name: 'friske korianderblade', amount: 10, unit: 'g' },
+    ]).map((i) => `${i.amount} ${i.unit} ${i.name}`)
+    assert.deepEqual(names, ['0.5 tsk koriander'])
+  })
+
+  it('samler tørret og frisk koriander til én linje', () => {
+    const list = normalizeAiRecipeIngredients([
+      { name: 'stødt koriander', amount: 1, unit: 'tsk' },
+      { name: 'frisk koriander', amount: 1, unit: 'bundt' },
+    ])
+    assert.equal(list.length, 1)
+    assert.equal(list[0].name, 'koriander')
+  })
+
+  it('fjerner «vejledning ris», når ris allerede er på listen', () => {
+    const names = normalizeAiRecipeIngredients([
+      { name: 'basmatiris', amount: 150, unit: 'g' },
+      { name: 'vejledning ris', amount: 1, unit: 'stk' },
+    ]).map((i) => i.name)
+    assert.deepEqual(names, ['basmatiris'])
+  })
+
+  it('beholder varen, når vejledningen står efter den', () => {
+    const names = normalizeAiRecipeIngredients([
+      { name: 'ris kogt efter vejledning', amount: 150, unit: 'g' },
+    ]).map((i) => i.name)
+    assert.deepEqual(names, ['ris'])
+  })
+
+  it('beder ikke om friske krydderurter i trinene', () => {
+    const [step] = normalizeAiRecipeInstructions([
+      { stepNumber: 1, instruction: 'Drys med friske korianderblade og server.' },
+    ] as any)
+    assert.equal(step.instruction, 'Drys med koriander og server.')
+  })
+})

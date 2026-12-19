@@ -211,7 +211,9 @@ INGREDIENS FORMATERING - VIGTIGT:
 - Brug ALTID små bogstaver i ingrediensnavne (name feltet) - IKKE stort forbogstav!
 - Eksempler: "kartofler" (IKKE "Kartofler"), "kyllingebryst" (IKKE "Kyllingebryst"), "løg" (IKKE "Løg")
 - Hvidløg: "1 stk hvidløgsfed" (IKKE "2 fed hvidløg" eller "1 stk hvidløg")
-- Ikke friske krydderurter. Brug krydderier fra glas: "0,5 tsk paprika", "0,5 tsk oregano", "0,5 tsk spidskommen". Aldrig bundt persille, basilikum, dild eller purløg
+- Ingen friske krydderurter, heller ikke til pynt eller "til servering". Brug krydderier fra glas: "0,5 tsk paprika", "0,5 tsk oregano", "0,5 tsk koriander". Skriv ikke "frisk" eller "blade" i navnet, og nævn heller ikke friske krydderurter i beskrivelsen eller trinene
+- Hvert krydderi står kun én gang på listen. Ikke både "koriander" og "frisk koriander"
+- Ingrediensnavnet er kun selve varen. Aldrig ord som "vejledning", "efter anvisning" eller "se pakken" i navnet. Den slags hører til i trinene
 - Cherrytomater: gram, ca. 10 g pr. tomat (fx "80 g cherrytomater"). Aldrig stk
 - UNDGÅ duplikationer: Skriv kun "1 stk hvidløgsfed" ikke "1 stk hvidløgsfed" og "1 stk hvidløg"
 
@@ -322,7 +324,9 @@ INGREDIENS FORMATERING - FØLG DISSE REGLER:
 - Brug ALTID små bogstaver i ingrediensnavne (name feltet) - IKKE stort forbogstav!
 - Eksempler: "kartofler" (IKKE "Kartofler"), "kyllingebryst" (IKKE "Kyllingebryst"), "løg" (IKKE "Løg")
 - Hvidløg: "1 stk hvidløgsfed" (IKKE "2 fed hvidløg" eller "1 stk hvidløg")
-- Ikke friske krydderurter. Brug krydderier fra glas: "0,5 tsk paprika", "0,5 tsk oregano", "0,5 tsk spidskommen". Aldrig bundt persille, basilikum, dild eller purløg
+- Ingen friske krydderurter, heller ikke til pynt eller "til servering". Brug krydderier fra glas: "0,5 tsk paprika", "0,5 tsk oregano", "0,5 tsk koriander". Skriv ikke "frisk" eller "blade" i navnet, og nævn heller ikke friske krydderurter i beskrivelsen eller trinene
+- Hvert krydderi står kun én gang på listen. Ikke både "koriander" og "frisk koriander"
+- Ingrediensnavnet er kun selve varen. Aldrig ord som "vejledning", "efter anvisning" eller "se pakken" i navnet. Den slags hører til i trinene
 - Cherrytomater: gram, ca. 10 g pr. tomat (fx "80 g cherrytomater"). Aldrig stk
 - UNDGÅ duplikationer: Skriv kun "1 stk hvidløgsfed" ikke "1 stk hvidløgsfed" og "1 stk hvidløg"
 
