@@ -85,15 +85,11 @@ export async function GET(request: NextRequest) {
         const dateString = d.toISOString().split('T')[0]
         
         for (const slot of SlotScheduler.DAILY_SLOTS) {
-          const isOccupied = occupiedSlots.some(occupied => 
-            occupied.scheduledDate === dateString && 
-            occupied.scheduledTime === slot.time &&
-            occupied.status === 'scheduled'
-          )
+          const isOccupied = SlotScheduler.isSlotFull(occupiedSlots, dateString, slot.time)
           
           const occupiedSlot = occupiedSlots.find(occupied => 
             occupied.scheduledDate === dateString && 
-            occupied.scheduledTime === slot.time &&
+            occupied.scheduledTime?.slice(0, 5) === slot.time &&
             occupied.status === 'scheduled'
           )
           

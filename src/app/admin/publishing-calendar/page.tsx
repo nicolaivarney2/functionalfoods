@@ -98,14 +98,15 @@ export default function PublishingCalendarPage() {
   const getSlotsForDate = (date: Date) => {
     const dateString = format(date, 'yyyy-MM-dd')
     return SLOT_TIMES.map((time, index) => {
-      const scheduledRecipe = scheduledRecipes.find(
-        recipe => recipe.scheduledDate === dateString && recipe.scheduledTime === time
+      const slotRecipes = scheduledRecipes.filter(
+        recipe => recipe.scheduledDate === dateString && recipe.scheduledTime?.slice(0, 5) === time
       )
       
       return {
         time,
         label: SLOT_LABELS[index],
-        recipe: scheduledRecipe
+        recipe: slotRecipes[0],
+        extraCount: Math.max(0, slotRecipes.length - 1)
       }
     })
   }
@@ -313,6 +314,9 @@ export default function PublishingCalendarPage() {
                         <div className="text-sm font-medium text-blue-900 truncate">
                           {slot.recipe.recipeTitle}
                         </div>
+                        {slot.extraCount > 0 && (
+                          <div className="text-xs text-blue-700">+{slot.extraCount} flere</div>
+                        )}
                         
                         {/* Recipe Status Icons */}
                         <div className="flex gap-1 mt-1 flex-wrap">

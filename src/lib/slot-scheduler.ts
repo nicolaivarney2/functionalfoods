@@ -25,6 +25,35 @@ export class SlotScheduler {
     { time: '20:30', slotNumber: 4 }
   ]
 
+  // Antal opskrifter der kan udgives i samme slot (4 slots x 3 = 12 pr. dag)
+  public static readonly RECIPES_PER_SLOT = 3
+
+  /**
+   * Postgres TIME-kolonner returnerer "07:00:00", mens slots er "07:00".
+   * Normalisér til HH:MM, ellers ser ingen slots optaget ud.
+   */
+  static normalizeTime(time: string | null | undefined): string {
+    return (time || '').slice(0, 5)
+  }
+
+  private static isTaken(occupied: SlotSchedule, date: string, time: string): boolean {
+    return (
+      occupied.scheduledDate === date &&
+      this.normalizeTime(occupied.scheduledTime) === time &&
+      occupied.status === 'scheduled'
+    )
+  }
+
+  /** Antal planlagte opskrifter i et givent slot */
+  static countInSlot(occupiedSlots: SlotSchedule[], date: string, time: string): number {
+    return occupiedSlots.filter(occupied => this.isTaken(occupied, date, time)).length
+  }
+
+  /** Et slot er fuldt når det har RECIPES_PER_SLOT opskrifter */
+  static isSlotFull(occupiedSlots: SlotSchedule[], date: string, time: string): boolean {
+    return this.countInSlot(occupiedSlots, date, time) >= this.RECIPES_PER_SLOT
+  }
+
   /**
    * Get the next available slot for a recipe
    */
@@ -32,7 +61,7 @@ export class SlotScheduler {
     const now = new Date()
     const today = new Date(now)
     today.setHours(0, 0, 0, 0) // Start of today
-    const maxDaysToCheck = 30 // Don't look more than 30 days ahead
+    const maxDaysToCheck = 730 // Høj produktion (op mod 100/dag) kræver lang horisont
     
     for (let dayOffset = 0; dayOffset < maxDaysToCheck; dayOffset++) {
       const checkDate = new Date(today)
@@ -49,11 +78,7 @@ export class SlotScheduler {
           }
         }
         
-        const isOccupied = occupiedSlots.some(occupied => 
-          occupied.scheduledDate === dateString && 
-          occupied.scheduledTime === slot.time &&
-          occupied.status === 'scheduled'
-        )
+        const isOccupied = this.isSlotFull(occupiedSlots, dateString, slot.time)
         
         if (!isOccupied) {
           return {
@@ -105,17 +130,8 @@ export class SlotScheduler {
    */
   static getSlotsForDate(date: string, occupiedSlots: SlotSchedule[]): PublishingSlot[] {
     return this.DAILY_SLOTS.map(slot => {
-      const isOccupied = occupiedSlots.some(occupied => 
-        occupied.scheduledDate === date && 
-        occupied.scheduledTime === slot.time &&
-        occupied.status === 'scheduled'
-      )
-      
-      const occupiedSlot = occupiedSlots.find(occupied => 
-        occupied.scheduledDate === date && 
-        occupied.scheduledTime === slot.time &&
-        occupied.status === 'scheduled'
-      )
+      const occupiedSlot = occupiedSlots.find(occupied => this.isTaken(occupied, date, slot.time))
+      const isOccupied = this.isSlotFull(occupiedSlots, date, slot.time)
       
       return {
         date,
@@ -163,7 +179,7 @@ export class SlotScheduler {
    * Get slot number from time
    */
   static getSlotNumberFromTime(time: string): number {
-    const slot = this.DAILY_SLOTS.find(s => s.time === time)
+    const slot = this.DAILY_SLOTS.find(s => s.time === this.normalizeTime(time))
     return slot?.slotNumber || 1
   }
 
@@ -171,10 +187,6 @@ export class SlotScheduler {
    * Check if a specific slot is available
    */
   static isSlotAvailable(date: string, time: string, occupiedSlots: SlotSchedule[]): boolean {
-    return !occupiedSlots.some(occupied => 
-      occupied.scheduledDate === date && 
-      occupied.scheduledTime === time &&
-      occupied.status === 'scheduled'
-    )
+    return !this.isSlotFull(occupiedSlots, date, this.normalizeTime(time))
   }
 }
