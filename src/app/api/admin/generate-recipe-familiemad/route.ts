@@ -43,6 +43,41 @@ const EXTRA_CATEGORY_OPTIONS = [
   'Simre retter',
 ] as const
 
+const EXTRA_CATEGORY_GUIDE = [
+  'Verden rundt (kun tydeligt udenlandsk køkken som thai, indisk, mexicansk eller mellemøstligt, ikke danske eller almindelige europæiske hverdagsretter)',
+  'Salater (salaten er selve retten)',
+  'Fisk (fisk eller skaldyr er hovedproteinet)',
+  'Vegetar (ingen kød, fisk eller skaldyr)',
+  'God til to dage (holder sig og smager godt dagen efter)',
+  'Madpakke opskrifter (kan spises kold i en madpakke)',
+  'Food prep (egnet til at lave flere portioner forud)',
+  'Simre retter (simrer mindst 45 minutter)',
+].join('; ')
+
+/** Ingredienser der afgør Fisk og Vegetar, så AI'ens forslag kan kontrolleres. */
+const FISH_WORDS = /laks|torsk|sej|pollock|rødspætte|tun|makrel|sild|ørred|rejer|krabbe|muslinger|hellefisk|kuller|fisk|skaldyr|ansjos/i
+const MEAT_WORDS = /kylling|kalkun|okse|svin|lam|kød|bacon|skinke|pølse|chorizo|salami|frikadelle|fars|and\b|hamburgerryg|kotelet|mørbrad|bøf/i
+
+function validateExtraCategories(categories: string[], ingredientNames: string[]): string[] {
+  const all = ingredientNames.join(' ')
+  const hasFish = FISH_WORDS.test(all)
+  const hasMeat = MEAT_WORDS.test(all)
+  return categories.filter((name) => {
+    if (name === 'Fisk') return hasFish
+    if (name === 'Vegetar') return !hasFish && !hasMeat
+    return true
+  })
+}
+
+/** Ramme pr. måltid, så snacks ikke bliver til aftensmad. */
+function mealGuidance(meal: string): string {
+  const key = meal.trim().toLowerCase()
+  if (key === 'morgenmad') return 'Typisk morgenmad, ca. 300-450 kcal pr. portion: fx grød, æg, skyr eller yoghurt med topping, rugbrød, smoothie eller pandekager i en sund version.'
+  if (key === 'frokost') return 'Frokost, ca. 400-550 kcal pr. portion: fx salat med fyld, rugbrødsretter, suppe, wraps, bowls eller lune retter.'
+  if (key === 'snacks' || key === 'snack') return 'Lille mellemmåltid, ca. 100-250 kcal pr. portion. Få ingredienser og små mængder (fx 1 stk frugt, 150 g skyr, 1 skive rugbrød, en håndfuld grønt med dip). Ikke et helt måltid.'
+  return 'Aftensmad, ca. 500-700 kcal pr. portion.'
+}
+
 interface GenerateRecipeRequest {
   categoryName: string
   existingRecipes: ExistingRecipe[]
@@ -150,7 +185,7 @@ JSON-struktur (obligatorisk):
     "course": ["string array (f.eks. 'Aftensmad')"],
     "cuisine": ["string array (f.eks. 'Dansk')"]
   },
-  "categories": ["0-3 kategorier der passer til retten, KUN fra listen: ${EXTRA_CATEGORY_OPTIONS.join(', ')}"],
+  "categories": ["0-3 kategorier, KUN fra listen og kun hvis de tydeligt passer: ${EXTRA_CATEGORY_GUIDE}"],
   "ingredients_flat": [
     {
       "name": "string (ingrediens navn eller gruppe navn)",
@@ -214,6 +249,7 @@ INGREDIENS FORMATERING - VIGTIGT:
 - Ingen friske krydderurter, heller ikke til pynt eller "til servering". Brug krydderier fra glas: "0,5 tsk paprika", "0,5 tsk oregano", "0,5 tsk koriander". Skriv ikke "frisk" eller "blade" i navnet, og nævn heller ikke friske krydderurter i beskrivelsen eller trinene
 - Hvert krydderi står kun én gang på listen. Ikke både "koriander" og "frisk koriander"
 - Ingrediensnavnet er kun selve varen. Aldrig ord som "vejledning", "efter anvisning" eller "se pakken" i navnet. Den slags hører til i trinene
+- Alle ingrediensnavne på almindeligt dansk, som de hedder i et dansk supermarked (fx "rapsolie", ikke "rapeseed oil")
 - Cherrytomater: gram, ca. 10 g pr. tomat (fx "80 g cherrytomater"). Aldrig stk
 - UNDGÅ duplikationer: Skriv kun "1 stk hvidløgsfed" ikke "1 stk hvidløgsfed" og "1 stk hvidløg"
 
@@ -233,7 +269,7 @@ Opskriften er ALTID til 2 personer. Brug REALISTISKE mængder - ikke for meget!
 - Æg: 2-3 stk (ikke 4 stk)
 - Mælk/fløde: 2-3 dl (ikke 5 dl)
 - Smør/olie: 20-30 g (ikke 50g)
-HUSK: Disse mængder er til 2 personer. Hvis du er i tvivl, vælg den mindre mængde.
+HUSK: Disse mængder er til 2 personer og gælder aftensmad. Morgenmad, frokost og især snacks er mindre. Hvis du er i tvivl, vælg den mindre mængde.
 
 MAD SKAL VÆRE:
 - Almindelig, sund og mættende hverdagsmad
@@ -327,6 +363,7 @@ INGREDIENS FORMATERING - FØLG DISSE REGLER:
 - Ingen friske krydderurter, heller ikke til pynt eller "til servering". Brug krydderier fra glas: "0,5 tsk paprika", "0,5 tsk oregano", "0,5 tsk koriander". Skriv ikke "frisk" eller "blade" i navnet, og nævn heller ikke friske krydderurter i beskrivelsen eller trinene
 - Hvert krydderi står kun én gang på listen. Ikke både "koriander" og "frisk koriander"
 - Ingrediensnavnet er kun selve varen. Aldrig ord som "vejledning", "efter anvisning" eller "se pakken" i navnet. Den slags hører til i trinene
+- Alle ingrediensnavne på almindeligt dansk, som de hedder i et dansk supermarked (fx "rapsolie", ikke "rapeseed oil")
 - Cherrytomater: gram, ca. 10 g pr. tomat (fx "80 g cherrytomater"). Aldrig stk
 - UNDGÅ duplikationer: Skriv kun "1 stk hvidløgsfed" ikke "1 stk hvidløgsfed" og "1 stk hvidløg"
 
@@ -346,7 +383,7 @@ Opskriften er ALTID til 2 personer. Brug REALISTISKE mængder - ikke for meget!
 - Æg: 2-3 stk (ikke 4 stk)
 - Mælk/fløde: 200-300 ml (ikke 500 ml) - Brug ALTID "ml" i stedet for "dl" (1 dl = 100 ml)
 - Smør/olie: 20-30 g (ikke 50g)
-HUSK: Disse mængder er til 2 personer. Hvis du er i tvivl, vælg den mindre mængde.
+HUSK: Disse mængder er til 2 personer og gælder aftensmad. Morgenmad, frokost og især snacks er mindre. Hvis du er i tvivl, vælg den mindre mængde.
 
 Returnér kun valid JSON i det nøjagtige format herunder. Ingen ekstra tekst, ingen markdown.
 Brug HTML i felterne summary, instructions_flat[].text og notes (enkle <p> eller <ul>/<ol> er nok).
@@ -368,7 +405,7 @@ JSON-struktur (obligatorisk):
     "course": ["string array (f.eks. 'Aftensmad')"],
     "cuisine": ["string array (f.eks. 'Dansk')"]
   },
-  "categories": ["0-3 kategorier der passer til retten, KUN fra listen: ${EXTRA_CATEGORY_OPTIONS.join(', ')}"],
+  "categories": ["0-3 kategorier, KUN fra listen og kun hvis de tydeligt passer: ${EXTRA_CATEGORY_GUIDE}"],
   "ingredients_flat": [
     {
       "name": "string (ingrediens navn eller gruppe navn)",
@@ -413,7 +450,7 @@ JSON-struktur (obligatorisk):
         body: JSON.stringify({
           model: "gpt-4o",
           messages: retryHint ? [...baseMessages, retryHint] : baseMessages,
-          temperature: isSourceRecipe(sourceRecipe) ? 0.35 : 1.2,
+          temperature: isSourceRecipe(sourceRecipe) ? 0.35 : 0.9,
           max_tokens: 2500
         })
       })
@@ -520,7 +557,7 @@ JSON-struktur (obligatorisk):
 function buildParameterInstructions(params: FamiliemadParameters, fromSourceRecipe = false): string {
   if (params.quickRecipe) {
     const meal = params.maaltid?.trim()
-      ? `MÅLTID: ${params.maaltid.trim()}. Retten skal være ${params.maaltid.trim()}.\n`
+      ? `MÅLTID: ${params.maaltid.trim()}. Retten skal være ${params.maaltid.trim()}. ${mealGuidance(params.maaltid)}\n`
       : ''
     return `PARAMETRE-SPECIFIKKE INSTRUKTIONER:\n${meal}${quickRecipeRangeInstruction('familiemad')}\n\n`
   }
@@ -529,7 +566,7 @@ function buildParameterInstructions(params: FamiliemadParameters, fromSourceReci
 
   if (params.maaltid?.trim()) {
     const meal = params.maaltid.trim()
-    instructions.push(`MÅLTID: ${meal}. Retten skal passe som ${meal}, også i mængder og portionsstørrelse.`)
+    instructions.push(`MÅLTID: ${meal}. Retten skal passe som ${meal}, også i mængder og portionsstørrelse. ${mealGuidance(meal)}`)
   }
   
   // One-pot instructions (NB: Pasta-retter er ofte one-pot retter!)
@@ -704,7 +741,10 @@ function parseGeneratedRecipe(content: string): any {
         }))
       
       return {
-        extraCategories: pickExtraCategories(recipe.categories),
+        extraCategories: validateExtraCategories(
+          pickExtraCategories(recipe.categories),
+          ingredients.map((ingredient: any) => ingredient.name)
+        ),
         title: recipe.name,
         description: recipe.summary ? recipe.summary.replace(/<[^>]*>/g, '') : '',
         ingredients: ingredients,

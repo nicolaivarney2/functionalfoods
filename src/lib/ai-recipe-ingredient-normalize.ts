@@ -13,6 +13,8 @@ function stripLeadingAmountFromName(name: string): string {
       /^\d+[.,]?\d*\s*(stk|st|stykker?|g|gram|kg|ml|dl|l|liter|spsk|tsk|tesk|teskefuld|teskefulde|bundt|fed|fedd?|knsp|knivspids)\.?\s+/i,
       '',
     )
+    // Mængde uden enhed: '0.5 paprika' -> 'paprika'
+    .replace(/^\d+(?:[.,]\d+)?\s+(?=[a-zæøå])/i, '')
     .trim()
 }
 

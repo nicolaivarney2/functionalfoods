@@ -226,3 +226,13 @@ describe('krydderurter og vejlednings-linjer', () => {
     assert.equal(step.instruction, 'Drys med koriander og server.')
   })
 })
+
+describe('mængde i navnet', () => {
+  it('fjerner en mængde uden enhed foran navnet', () => {
+    const names = normalizeAiRecipeIngredients([
+      { name: '0.5 paprika', amount: 0.5, unit: 'tsk' },
+      { name: '0,25 peber', amount: 0.25, unit: 'tsk' },
+    ]).map((i) => i.name)
+    assert.deepEqual(names, ['paprika', 'peber'])
+  })
+})
