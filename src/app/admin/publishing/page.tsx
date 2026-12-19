@@ -34,7 +34,11 @@ import {
 } from '@/lib/admin-publishing-sort'
 import {
   QUICK_MEAL_CATEGORIES,
+  categoryAliases,
+  listHasCategory,
+  nextCategoriesAfterToggle,
   partitionRecipeCategories,
+  quickMealLabel,
   recipeCategoryNames,
   recipeHasCategory,
   sameCategoryList,
@@ -496,9 +500,7 @@ export default function AdminPublishingPage() {
     const name = category.trim()
     if (!name) return
     const previous = categoryListsRef.current.get(recipe.id) ?? recipeCategoryNames(recipe)
-    const next = previous.includes(name)
-      ? previous.filter((item) => item !== name)
-      : [...previous, name]
+    const next = nextCategoriesAfterToggle(previous, name)
     categoryListsRef.current.set(recipe.id, next)
     const split = partitionRecipeCategories(
       next,
@@ -979,7 +981,7 @@ export default function AdminPublishingPage() {
     (category) => !quickMealSet.has(category) && !dietaryCategories.includes(category)
   )
   const knownCategoryNames = new Set<string>([
-    ...QUICK_MEAL_CATEGORIES,
+    ...QUICK_MEAL_CATEGORIES.flatMap((meal) => categoryAliases(meal)),
     ...allowedCategories,
     ...dietaryCategories,
   ])
@@ -1412,7 +1414,7 @@ export default function AdminPublishingPage() {
                         {QUICK_MEAL_CATEGORIES.map((meal) => (
                           <CategoryChip
                             key={meal}
-                            label={meal}
+                            label={quickMealLabel(meal)}
                             tone="meal"
                             active={recipeHasCategory(recipe, meal)}
                             onClick={() => toggleRecipeCategory(recipe, meal)}
@@ -1555,9 +1557,9 @@ export default function AdminPublishingPage() {
                             {QUICK_MEAL_CATEGORIES.map((meal) => (
                               <CategoryChip
                                 key={meal}
-                                label={meal}
+                                label={quickMealLabel(meal)}
                                 tone="meal"
-                                active={categories.includes(meal)}
+                                active={listHasCategory(categories, meal)}
                                 onClick={() => toggleRecipeCategory(selectedRecipe, meal)}
                               />
                             ))}

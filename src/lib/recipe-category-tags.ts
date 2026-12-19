@@ -1,5 +1,19 @@
-/** Måltider der kan sættes med ét klik i publishing. */
-export const QUICK_MEAL_CATEGORIES = ['Morgenmad', 'Frokost', 'Aftensmad'] as const
+/** Måltider der kan sættes med ét klik i publishing. Snack vises som «Snacks». */
+export const QUICK_MEAL_CATEGORIES = ['Morgenmad', 'Frokost', 'Aftensmad', 'Snack', 'Desserter'] as const
+
+const CATEGORY_ALIASES: Record<string, string[]> = {
+  Snack: ['Snack', 'Snacks'],
+  Desserter: ['Desserter', 'Dessert'],
+}
+
+export function categoryAliases(category: string): string[] {
+  return CATEGORY_ALIASES[category] ?? [category]
+}
+
+export function quickMealLabel(category: string): string {
+  if (category === 'Snack') return 'Snacks'
+  return category
+}
 
 const MEAL_CATEGORY_BY_KEY: Record<string, string> = {
   morgenmad: 'Morgenmad',
@@ -67,8 +81,20 @@ export function recipeHasCategory(recipe: {
   subCategories?: string[] | null
   dietaryCategories?: string[] | null
 }, category: string): boolean {
-  const wanted = category.trim().toLowerCase()
-  return recipeCategoryNames(recipe).some((name) => name.toLowerCase() === wanted)
+  return listHasCategory(recipeCategoryNames(recipe), category)
+}
+
+export function listHasCategory(names: string[], category: string): boolean {
+  const aliases = new Set(categoryAliases(category).map((name) => name.toLowerCase()))
+  return names.some((name) => aliases.has(name.trim().toLowerCase()))
+}
+
+/** Slår kategorien til, eller fjerner den og kendte stavemåder (Snack/Snacks). */
+export function nextCategoriesAfterToggle(current: string[], category: string): string[] {
+  const aliases = new Set(categoryAliases(category).map((name) => name.toLowerCase()))
+  const has = current.some((name) => aliases.has(name.trim().toLowerCase()))
+  if (has) return current.filter((name) => !aliases.has(name.trim().toLowerCase()))
+  return current.includes(category) ? current : [...current, category]
 }
 
 export function partitionRecipeCategories(

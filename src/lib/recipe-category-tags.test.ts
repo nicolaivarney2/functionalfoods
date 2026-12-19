@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   categoriesForGeneratedRecipe,
+  listHasCategory,
   mealCategoryFromMaaltid,
+  nextCategoriesAfterToggle,
   partitionRecipeCategories,
+  quickMealLabel,
   recipeHasCategory,
 } from './recipe-category-tags'
 
@@ -38,6 +41,15 @@ test('klik på Frokost lægger den på uden at smide Sund mad væk', () => {
   assert.deepEqual(split.subCategories, ['Sund mad'])
   assert.deepEqual(split.dietaryCategories, ['Keto'])
   assert.equal(recipeHasCategory(split, 'Frokost'), true)
+})
+
+test('Snack og Desserter kan sættes som måltid, også med stavemåden Snacks', () => {
+  assert.equal(quickMealLabel('Snack'), 'Snacks')
+  assert.equal(quickMealLabel('Desserter'), 'Desserter')
+  assert.equal(listHasCategory(['Sund mad', 'Snacks'], 'Snack'), true)
+  assert.deepEqual(nextCategoriesAfterToggle(['Sund mad', 'Snacks'], 'Snack'), ['Sund mad'])
+  assert.deepEqual(nextCategoriesAfterToggle(['Sund mad'], 'Snack'), ['Sund mad', 'Snack'])
+  assert.deepEqual(nextCategoriesAfterToggle(['Keto'], 'Desserter'), ['Keto', 'Desserter'])
 })
 
 test('fjernelse af Frokost falder tilbage til den gamle kategori', () => {
