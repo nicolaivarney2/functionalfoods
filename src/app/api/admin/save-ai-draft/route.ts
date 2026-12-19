@@ -18,6 +18,8 @@ import { categoriesForGeneratedRecipe } from '@/lib/recipe-category-tags'
 
 interface GeneratedRecipe {
   title: string
+  /** Kategorier AI'en har foreslået (fx Fisk, Vegetar). Gemmes kun, hvis de findes i recipe_categories_config. */
+  extraCategories?: string[]
   description: string
   ingredients: Array<{
     name: string
@@ -147,6 +149,11 @@ export async function POST(request: NextRequest) {
     }
 
     const categoryTags = categoriesForGeneratedRecipe(getMainCategory(category), maaltid)
+    const extraCategories = await allowedExtraCategories(supabase, recipe.extraCategories)
+    const subCategories = [...categoryTags.subCategories]
+    for (const name of extraCategories) {
+      if (name !== categoryTags.mainCategory && !subCategories.includes(name)) subCategories.push(name)
+    }
 
     // Prepare recipe data for database
     const recipeData = {
@@ -171,7 +178,7 @@ export async function POST(request: NextRequest) {
       metaDescription: recipe.description.substring(0, 160),
       keywords: recipe.dietaryCategories.join(', '),
       mainCategory: categoryTags.mainCategory,
-      subCategories: categoryTags.subCategories.length > 0 ? categoryTags.subCategories : null,
+      subCategories: subCategories.length > 0 ? subCategories : null,
       dietaryCategories: recipe.dietaryCategories,
       ingredients: ingredientsForDb,
       ...(ingredientGroupsForDb && ingredientGroupsForDb.length > 0
@@ -320,3 +327,28 @@ function getMainCategory(category: string): string {
   return categoryMap[category] || 'Hovedretter'
 }
 
+
+/** Beholder kun AI-forslag, der står på kategorilisten i admin. */
+async function allowedExtraCategories(
+  supabase: ReturnType<typeof createSupabaseClient>,
+  raw: unknown
+): Promise<string[]> {
+  if (!Array.isArray(raw) || raw.length === 0) return []
+  const { data, error } = await supabase
+    .from('recipe_categories_config')
+    .select('categories')
+    .eq('id', 1)
+    .maybeSingle()
+  if (error || !Array.isArray(data?.categories)) return []
+  const allowed = new Map(
+    (data.categories as unknown[])
+      .filter((name): name is string => typeof name === 'string')
+      .map((name) => [name.toLowerCase(), name])
+  )
+  const picked: string[] = []
+  for (const value of raw) {
+    const name = allowed.get(String(value || '').trim().toLowerCase())
+    if (name && !picked.includes(name)) picked.push(name)
+  }
+  return picked
+}

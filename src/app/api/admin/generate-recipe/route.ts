@@ -143,10 +143,11 @@ ${PLANOMA_INSTRUCTION_AMOUNT_RULE}`
     case 'familiemad':
       return basePrompt + `
 
-KATEGORI: FAMILIEMAD
-- Klassiske, næringsrige retter der passer til hele familien
-- Bør være nemme at lave og populære hos børn og voksne
-- Varier gerne smag og køkken globalt, så længe det er børnevenligt og realistisk i hverdagen
+KATEGORI: KALORIETÆLLING
+- Almindelig, sund hverdagsmad i fornuftige portioner til en, der tæller kalorier og følger en madplan
+- Alt mellem himmel og jord: danske klassikere og køkkener fra hele verden
+- Gerne grønt af en eller anden art, i retten eller som tilbehør (foretrukket, ikke et krav)
+- Nævn ikke børn, og lav ingen børne- og voksenversioner
 - Brug ingredienser der er realistiske at handle til hjemme`
 
     case 'keto':

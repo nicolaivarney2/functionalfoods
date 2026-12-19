@@ -23,13 +23,25 @@ interface FamiliemadParameters {
   onePot: number // 0-3
   stivelsesKlassiker: number // 0-3
   mereGront: number // 0-3
-  bornefavorit: number // 0-3
+  bornefavorit: number // 0-3, vises som «Hverdagsklassiker»
   maxTid: 15 | 30 | 45 | null
   recipeType?: string // Predefined recipe type (burger, pizza, etc.)
-  inspiration?: string // Free text inspiration (e.g., "børneversion af burger")
+  inspiration?: string // Fritekst, fx "thai-inspireret" eller "noget med laks"
   quickRecipe?: boolean
   maaltid?: string
 }
+
+/** Kategorier fra recipe_categories_config, som AI'en må foreslå oven i måltidet. */
+const EXTRA_CATEGORY_OPTIONS = [
+  'Verden rundt',
+  'Salater',
+  'Fisk',
+  'Vegetar',
+  'God til to dage',
+  'Madpakke opskrifter',
+  'Food prep',
+  'Simre retter',
+] as const
 
 interface GenerateRecipeRequest {
   categoryName: string
@@ -48,7 +60,7 @@ export async function POST(request: NextRequest) {
       onePot: 1,
       stivelsesKlassiker: 2,
       mereGront: 1,
-      bornefavorit: 2,
+      bornefavorit: 1,
       maxTid: null
     }
     
@@ -59,7 +71,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.log(`👨‍👩‍👧‍👦 Generating Familiemad recipe: ${categoryName}`)
+    console.log(`👨‍👩‍👧‍👦 Generating Kalorietælling recipe: ${categoryName}`)
 
     // Get OpenAI config from existing system
     const openaiConfig = getOpenAIConfig()
@@ -75,7 +87,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Filter to only Familiemad recipes and get titles + key ingredients
+    // Kun Kalorietælling-opskrifter (også gamle med «Familiemad») and get titles + key ingredients
     const familiemadRecipes = existingRecipes.filter((r: any) => {
       const categories = r.dietaryCategories || r.dietary_categories || []
       if (Array.isArray(categories)) {
@@ -107,14 +119,14 @@ export async function POST(request: NextRequest) {
       apiKey: openaiConfig.apiKey ? 'Set' : 'Not set'
     })
     
-    console.log('📊 Familiemad Parameters:', params)
-    console.log(`📋 Found ${familiemadRecipes.length} existing Familiemad recipes, showing ${existingRecipeInfo.length} to ChatGPT`)
+    console.log('📊 Kalorietælling Parameters:', params)
+    console.log(`📋 Found ${familiemadRecipes.length} existing Kalorietælling recipes, showing ${existingRecipeInfo.length} to ChatGPT`)
     
     // Build parameter-specific instructions
     const parameterInstructions = buildParameterInstructions(params, Boolean(sourceRecipe))
     
     const sourceUserPrompt = isSourceRecipe(sourceRecipe)
-      ? `${buildSourceRecipeUserPrompt(sourceRecipe, 'Kalorietælling / familiemad')}
+      ? `${buildSourceRecipeUserPrompt(sourceRecipe, 'Kalorietælling (almindelig, sund mad med grønt)')}
 
 ${parameterInstructions}
 
@@ -138,6 +150,7 @@ JSON-struktur (obligatorisk):
     "course": ["string array (f.eks. 'Aftensmad')"],
     "cuisine": ["string array (f.eks. 'Dansk')"]
   },
+  "categories": ["0-3 kategorier der passer til retten, KUN fra listen: ${EXTRA_CATEGORY_OPTIONS.join(', ')}"],
   "ingredients_flat": [
     {
       "name": "string (ingrediens navn eller gruppe navn)",
@@ -154,40 +167,45 @@ JSON-struktur (obligatorisk):
       "type": "string ('instruction' eller 'group')"
     }
   ],
-  "notes": "string (HTML formateret noter - SKAL inkludere 'Voksen-twist (valgfrit)' sektion)"
+  "notes": "string (HTML formateret noter - SKAL inkludere 'Tips til kalorietælling' sektion)"
 }`
       : null
 
     const baseMessages = [
       {
         role: "system",
-        content: `Du er FunctionalFoods opskriftsassistent for Kalorietælling (almindelig familiemad til vægttab). Skriv altid på dansk.
+        content: `Du er FunctionalFoods opskriftsassistent for Kalorietælling. Skriv altid på dansk.
 
-Formål: Generér familievenlige opskrifter der passer til familier i hverdagen. FOKUSÉR PÅ RETTER SOM BØRN VIL SPISE — ikke voksen-gastro som hovedvinkel. Smag og køkken må gerne være internationale (mild karry, ramen-inspireret, quesadilla, teriyaki (sødt i måde), tikka-mild …), så længe det er realistisk og børnevenligt.
+Formål: Kalorietælling er almindelig, sund mad. Læseren tæller kalorier, logger sin mad og følger en madplan for at tabe sig. Opskrifterne er derfor normal hverdagsmad i fornuftige portioner. Ikke diætmad og ikke specialkost. Alt mellem himmel og jord er tilladt: danske klassikere, italiensk, asiatisk, mexicansk, mellemøstligt, indisk, fisk, kylling, okse, svin, vegetar, supper, gryderetter, ovnretter, wok, bowls, wraps, salater med fyld, pasta, ris, kartofler, bulgur, couscous og rugbrød.
 
 ${parameterInstructions}
 
-EKSEMPLER PÅ BØRNEVENLIGE FAMILIERETTER (varier mellem disse — ikke kun kartofler!):
-- Pasta bolognese
-- Pasta med kødsovs
-- Pasta carbonara
-- Spaghetti med kødsovs
-- Spaghetti med kylling
-- Penne med tomatsauce
-- Lasagne (børnevenlig version)
-- Kylling i karry med ris
-- Boller i karry (klassisk børnevenlig ret)
-- Ris med kylling og grøntsager
-- Risotto med kylling
-- Frikadeller med kartofler og brun sovs
-- Fiskefilet med kartofler og remoulade
-- Hakkebøf med løg og kartofler
-- Ovnbagt kylling med grøntsager
+GRØNT - FORETRUKKET:
+- Det er et vægttabssite, så de fleste retter bør have grønt af en eller anden art: grøntsager i retten, ovnbagte grøntsager, en salat, råkost, bælgfrugter eller frugt.
+- Det er ikke et krav. Nogle retter er naturligt uden grønt (fx visse morgenmadsretter og snacks), og det er fint.
+- Grøntet må gerne være enkelt, fx en hurtig råkost eller en grøn salat ved siden af.
+
+SKRIVESTIL:
+- Skriv til en voksen, der laver mad til sig selv, en partner eller familien.
+- Nævn ikke børn. Skriv ikke "børnevenlig", "børn vil elske" eller "voksne kan nyde", og lav ingen opdeling i børne- og voksenversioner.
+- Nævn gerne kort, hvorfor retten passer til kalorietælling (mættende, meget grønt, magert protein, nem at portionere). Ingen moralisering og ingen snak om "snyd".
+
+EKSEMPLER PÅ RETTER (variér bredt, brug dem kun som inspiration):
+- Kyllingeboller i tomatsauce med fuldkornspasta og broccoli
+- Laks i ovn med kartofler, asparges og citronyoghurt
+- Wok med svinekød, peberfrugt og jasminris
+- Chili con carne med bønner, ris og frisk salsa
+- Kyllingeshawarma i pita med råkost og tzatziki
+- Linsesuppe med gulerødder og rugbrød
+- Frikadeller med kartofler og stuvet spinat
+- Torsk med bulgursalat og ovnbagte tomater
+- Burrito bowl med kylling, majs, bønner og salat
+- Hakkebøf med løg, kartofler og grøn salat
 
 UNDGÅ:
-- Meget stærk chili eller retter der primært er «voksen stærk»
-- Voksen-gastro som hovedvinkel (fx tunge, alkoholholdige saucer, rå marinerede specialiteter som hovedret)
-- Ingredienser der er urealistiske for travle familier (kun hvis ikke i parameter-inspiration)
+- Tunge flødesaucer, store mængder ost eller smør og friturestegt mad som bærende element
+- Specialprodukter (proteinpulver, sukkerfri sirup, light-produkter), med mindre inspirationen beder om det
+- Ingredienser der er svære at få fat i i et almindeligt dansk supermarked
 
 INGREDIENS FORMATERING - VIGTIGT:
 - Brug ALTID små bogstaver i ingrediensnavne (name feltet) - IKKE stort forbogstav!
@@ -216,28 +234,25 @@ Opskriften er ALTID til 2 personer. Brug REALISTISKE mængder - ikke for meget!
 HUSK: Disse mængder er til 2 personer. Hvis du er i tvivl, vælg den mindre mængde.
 
 MAD SKAL VÆRE:
-- Enkel, budgetvenlig og praktisk
-- Brug almindelige ingredienser der er lette at få fat i
-- Retter som børn vil spise
+- Almindelig, sund og mættende hverdagsmad
+- Lavet af almindelige ingredienser der er lette at få fat i
+- Realistisk at lave på en hverdag
 - ALTID 2 portioner (servings: "2")
 
 TITEL REGLER:
-- Varier titlerne - ikke altid "børnevenlig" eller "børnevenlige"
-- Brug beskrivende titler: "Kylling med kartofler", "Pasta bolognese", "Frikadeller med brun sovs"
-- Kun brug "børnevenlig" når det er relevant for retten
+- Brug beskrivende titler: "Kylling med kartofler og grønne bønner", "Laks med bulgur og ovngrønt"
+- Brug aldrig "børnevenlig", "familievenlig", "light" eller "slank" i titlen
 
 VARIATION - KRITISK:
 - Hver opskrift SKAL være UNIK og forskellig fra tidligere genererede opskrifter
-- Varier mellem forskellige ret-typer: gryderetter, ovnbagte retter, pasta-retter, ris-retter, kartoffel-retter
-- Brug forskellige proteiner: kylling, oksekød, svinekød, fisk, vegetarisk
-- Varier grøntsager og tilberedningsmetoder
+- Variér mellem ret-typer: gryderetter, ovnretter, pasta, ris, kartofler, wok, supper, bowls, wraps og salater med fyld
+- Brug forskellige proteiner: kylling, kalkun, oksekød, svinekød, fisk, æg, bælgfrugter
+- Variér køkken, grøntsager og tilberedningsmetoder
 - IKKE generer den samme opskrift to gange - hver opskrift skal have sin egen unikke karakter
 
-ONE-POT OG PASTA-RETTER:
-- VIGTIGT: Mange pasta-retter ER one-pot retter, da pastaen koges sammen med saucen og ingredienserne i samme gryde/pande
-- Når "one-pot" parameteren er høj, prioriter pasta-retter (spaghetti, penne, lasagne, etc.)
-- Når både "one-pot" og "stivelses-klassiker" er høje, er pasta-retter ideelle
-- Eksempler på one-pot pasta-retter: spaghetti bolognese, pasta carbonara, penne med tomatsauce, pasta med kylling og grøntsager
+ONE-POT:
+- Pasta-retter kan ofte være one-pot, når pastaen koges sammen med saucen
+- Wok, gryderetter, supper og bakkeretter i ovnen er også one-pot
 
 STRUKTUR-VARIATION - VIGTIGT:
 Varier strukturen af opskrifterne for at undgå ensartet format:
@@ -250,9 +265,8 @@ Varier strukturen af opskrifterne for at undgå ensartet format:
 - Summary kan være kort (1-2 sætninger) eller lidt længere (3-4 sætninger) - varier det
 
 KANT-ELEMENT (obligatorisk):
-Tilføj præcis ÉT sidste supplement ved servering, så retten ikke er ren protein + stivelse + grønt. Det skal stå som ingrediens og i sidste trin.
-Typisk dansk hverdag: ketchup, remoulade, sennep, dressing, aioli, yoghurt-dip med salt og peber, eller et brev bearnaise/hollandaise.
-Vælg det der passer (fisk → remoulade; frikadeller/burger → ketchup; kartofler/bøf → bearnaise; salat → dressing). Ikke tre saucer, og ikke i stedet for selve retten.
+Tilføj præcis ÉT lille supplement ved servering. Det skal stå som ingrediens og i sidste trin.
+Fx dressing, yoghurtdip, tzatziki, salsa, pesto, sennep, ketchup eller remoulade. Hold mængden realistisk (1-2 spsk pr. person), så den er nem at tælle med. Ikke flere saucer, og ikke i stedet for selve retten.
 
 ${SAUCE_PACKET_INGREDIENT_RULE}
 
@@ -260,15 +274,9 @@ ${TZATZIKI_INGREDIENT_RULE}
 
 Returnér kun valid JSON i det nøjagtige format. VIKTIGT: amount skal være et positivt tal - IKKE tom eller 0.
 
-VOKSEN-TWIST (VALGFRI) - OBLIGATORISK SEKTION:
-Opskriften SKAL altid inkludere en "voksen-twist" sektion i notes feltet. Denne sektion skal give 2-3 hurtige forslag til at gøre retten mere spændende for voksne uden at ødelægge børneversionen.
-Twist-typer kan være:
-- Stærk/syrlig topping ved bordet (chiliolie, sriracha-mayo, pickles)
-- Crunch/umami (ristede nødder, sprøde løg, parmesan)
-- Friskhed (citron, urter, salsa verde)
-- Ekstra sauce til voksne (fx stærkere variant i lille skål)
-VIKTIGT: Twists må IKKE være integreret i selve børnebasen - det skal kunne tilføjes individuelt ved servering.
-Format: "<p><strong>Voksen-twist (valgfrit):</strong></p><ul><li>Forslag 1</li><li>Forslag 2</li><li>Forslag 3</li></ul>"`
+NOTER - OBLIGATORISK SEKTION:
+notes-feltet skal indeholde 2-3 korte tips under overskriften "Tips til kalorietælling". Fx hvordan man får mere grønt på, skifter til et magrere protein, justerer stivelsen til sin egen portion, eller hvad man kan bruge en rest til.
+Format: "<p><strong>Tips til kalorietælling:</strong></p><ul><li>Tip 1</li><li>Tip 2</li><li>Tip 3</li></ul>"`
       },
       {
         role: "user",
@@ -297,17 +305,18 @@ ${existingRecipeInfo.length > 0
   ? existingRecipeInfo.map(r => `- ${r.title}${r.ingredients ? ` (${r.ingredients})` : ''}`).join('\n')
   : '(Ingen eksisterende Kalorietælling-opskrifter - du har frit valg)'}
 
-FORSLAG TIL VARIATION (brug disse som inspiration, ikke direkte kopi - BALANCER mellem pasta, ris og kartofler):
-- Italienske pasta-retter: spaghetti bolognese, spaghetti med kødsovs, pasta carbonara, penne med tomatsauce, lasagne, pasta med kylling, pasta med fisk, pasta med grøntsager
-- Dansk klassikere: boller i karry, frikadeller med brun sovs, hakkebøf med løg, kylling i karry
-- Ris-retter: risotto med kylling, ris med kylling og grønt, ris med kød og sauce, ris med fisk, ris med grøntsager
-- Kartoffel-retter: kartoffelmos, ovnbagte kartofler, kartoffelgratin, kartofler i gryde
-- Gryderetter: karry, stuvning, gryderet med sauce
-- Ovnbagte retter: ovnbagt kylling, ovnbagt fisk, ovnbagte grøntsager
-- Forskellige proteiner: kylling, oksekød, svinekød, fisk, vegetarisk
-- Forskellige grøntsager: broccoli, gulerødder, blomkål, zucchini, spinat
+FORSLAG TIL VARIATION (brug dem som inspiration, ikke som direkte kopi):
+- Danske hverdagsretter: frikadeller, hakkebøf, boller i karry, kylling i karry, fiskefrikadeller, biksemad
+- Italiensk: pasta med kødsauce, pasta med kylling og grønt, pasta med fisk, minestrone, ovnretter
+- Asiatisk: wok, karryretter, nudelsupper, risretter med grønt, teriyaki
+- Mexicansk: chili, burrito bowls, tacos, wraps, quesadillas med grønt
+- Mellemøstligt og indisk: shawarma, kofta, dal, tikka, bulgur- og couscousretter
+- Fisk: ovnbagt laks eller torsk, fiskefrikadeller, fisk i fad
+- Supper og gryderetter: linsesuppe, grøntsagssuppe med fyld, gryderet med bønner
+- Salater med fyld: kyllingesalat, bulgursalat, pastasalat med grønt
+- Stivelse: variér mellem pasta, ris, kartofler, bulgur, couscous, nudler, brød og ingen stivelse
 
-VIKTIGT: Varier mellem pasta, ris og kartofler - ikke altid kartofler! Hvis du har genereret flere kartoffel-retter i træk, vælg pasta eller ris i stedet.
+VIGTIGT: Variér køkken og base. Hvis du har lavet flere retter af samme type i træk, så vælg noget andet.
 
 INGREDIENS FORMATERING - FØLG DISSE REGLER:
 - Brug ALTID små bogstaver i ingrediensnavne (name feltet) - IKKE stort forbogstav!
@@ -355,6 +364,7 @@ JSON-struktur (obligatorisk):
     "course": ["string array (f.eks. 'Aftensmad')"],
     "cuisine": ["string array (f.eks. 'Dansk')"]
   },
+  "categories": ["0-3 kategorier der passer til retten, KUN fra listen: ${EXTRA_CATEGORY_OPTIONS.join(', ')}"],
   "ingredients_flat": [
     {
       "name": "string (ingrediens navn eller gruppe navn)",
@@ -371,7 +381,7 @@ JSON-struktur (obligatorisk):
       "type": "string ('instruction' eller 'group')"
     }
   ],
-  "notes": "string (HTML formateret noter - SKAL inkludere 'Voksen-twist (valgfrit)' sektion)"
+  "notes": "string (HTML formateret noter - SKAL inkludere 'Tips til kalorietælling' sektion)"
 }`
       }
     ]
@@ -423,12 +433,12 @@ JSON-struktur (obligatorisk):
         break
       } catch (parseError) {
         lastGenerationError = parseError instanceof Error ? parseError : new Error('Failed to parse generated recipe')
-        console.warn(`⚠️ Familiemad parse failed on attempt ${attempt}, retrying...`)
+        console.warn(`⚠️ Kalorietælling parse failed on attempt ${attempt}, retrying...`)
       }
     }
 
     if (!recipe) {
-      throw lastGenerationError || new Error('Failed to generate valid Familiemad recipe')
+      throw lastGenerationError || new Error('Failed to generate valid Kalorietælling recipe')
     }
     
     // Validate that title doesn't already exist
@@ -445,7 +455,7 @@ JSON-struktur (obligatorisk):
       // Don't fail, but log warning - user can still edit and save
     }
     
-    console.log(`✅ Generated Familiemad recipe: ${recipe.title}${isDuplicate ? ' (⚠️ Similar to existing)' : ''}`)
+    console.log(`✅ Generated Kalorietælling recipe: ${recipe.title}${isDuplicate ? ' (⚠️ Similar to existing)' : ''}`)
 
     // Generate Midjourney prompt using centralized function
     const midjourneyPrompt = await generateMidjourneyPrompt(recipe)
@@ -488,11 +498,11 @@ JSON-struktur (obligatorisk):
     })
 
   } catch (error) {
-    console.error('Error generating Familiemad recipe:', error)
+    console.error('Error generating Kalorietælling recipe:', error)
     return NextResponse.json(
       { 
         success: false, 
-        error: 'Failed to generate Familiemad recipe',
+        error: 'Failed to generate Kalorietælling recipe',
         details: error instanceof Error ? error.message : 'Unknown error'
       },
       { status: 500 }
@@ -512,6 +522,11 @@ function buildParameterInstructions(params: FamiliemadParameters, fromSourceReci
   }
 
   const instructions: string[] = []
+
+  if (params.maaltid?.trim()) {
+    const meal = params.maaltid.trim()
+    instructions.push(`MÅLTID: ${meal}. Retten skal passe som ${meal}, også i mængder og portionsstørrelse.`)
+  }
   
   // One-pot instructions (NB: Pasta-retter er ofte one-pot retter!)
   if (params.onePot === 3) {
@@ -526,31 +541,33 @@ function buildParameterInstructions(params: FamiliemadParameters, fromSourceReci
   if (params.stivelsesKlassiker === 3) {
     instructions.push('STIVELSES-KLASSIKER: Tydelig klassiker med pasta/ris/kartofler som bærende element. Dette er hovedfokus i retten. Hvis kombineret med høj one-pot, prioriter pasta-retter (spaghetti, penne, lasagne, etc.) da de ofte er one-pot.')
   } else if (params.stivelsesKlassiker === 0) {
-    instructions.push('STIVELSES-KLASSIKER: Undgå stivelses-base som hovedfokus. Lad grønt/protein bære retten, men stadig familiemad (ikke keto).')
+    instructions.push('STIVELSES-KLASSIKER: Undgå stivelses-base som hovedfokus. Lad grønt og protein bære retten, men stadig almindelig mad (ikke keto).')
   } else if (params.stivelsesKlassiker >= 2) {
     instructions.push('STIVELSES-KLASSIKER: Inkludér pasta/ris/kartofler som vigtig del af retten. Hvis kombineret med høj one-pot, overvej pasta-retter.')
   }
   
-  // Mere grønt instructions
+  // Grønt: altid med, skyderen styrer hvor meget
   if (params.mereGront === 3) {
-    instructions.push('MERE GRØNT: Integrér ekstra grøntsager i sauce/fars/gryde. IKKE "lav en stor salat" - grøntsagerne skal være en naturlig del af retten.')
+    instructions.push('GRØNT: Grønt fylder mindst halvdelen af tallerkenen, i selve retten og/eller som tilbehør.')
+  } else if (params.mereGront === 2) {
+    instructions.push('GRØNT: Mere grønt end normalt, gerne integreret i retten og suppleret med tilbehør.')
   } else if (params.mereGront === 0) {
-    instructions.push('MERE GRØNT: HELT UDEN grøntsager eller minimalt med grøntsager. Fokusér på protein og kulhydrat (pasta/ris/kartofler). UNDGÅ at tilføje grøntsager som broccoli, løg, gulerødder, blomkål, etc. Kun brug grøntsager hvis de er absolut nødvendige for retten (fx. tomater i tomatsauce, men IKKE ekstra grøntsager).')
-  } else if (params.mereGront === 1) {
-    instructions.push('MERE GRØNT: Normalt niveau af grøntsager - brug kun de grøntsager der er traditionelt i retten.')
-  } else if (params.mereGront >= 2) {
-    instructions.push('MERE GRØNT: Inkludér flere grøntsager integreret i retten.')
+    instructions.push('GRØNT: Valgfrit. Retten må gerne være uden grønt, hvis det passer bedst.')
+  } else {
+    instructions.push('GRØNT: Normalt niveau. Grønt i retten eller som tilbehør.')
   }
-  
-  // Børnefavorit instructions
+
+  // Hverdagsklassiker (feltet hedder stadig bornefavorit af hensyn til gemte parametre)
   if (params.bornefavorit === 3) {
-    instructions.push('BØRNEFAVORIT: "Sikker vinder"-profil - kendte smage, trygge teksturer, ofte højt accepteret af børn. Comfort-klassiker stil.')
+    instructions.push('HVERDAGSKLASSIKER: Velkendt klassiker med trygge smage, gerne comfort food i en sund version.')
+  } else if (params.bornefavorit === 2) {
+    instructions.push('HVERDAGSKLASSIKER: Prioritér kendte hverdagsretter.')
   } else if (params.bornefavorit === 0) {
-    instructions.push('BØRNEFAVORIT: Mere neutralt/varieret profil.')
-  } else if (params.bornefavorit >= 2) {
-    instructions.push('BØRNEFAVORIT: Prioriter retter som børn typisk vil spise.')
+    instructions.push('HVERDAGSKLASSIKER: Gerne nye smage og køkkener fra hele verden.')
+  } else {
+    instructions.push('HVERDAGSKLASSIKER: Frit mellem kendte hverdagsretter og nye smage.')
   }
-  
+
   // Tid instructions
   if (params.maxTid === 15) {
     instructions.push('TID: Maksimalt 15 minutter total tid. Begræns antal steps og brug hurtige proteiner + simple grøntsager.')
@@ -564,44 +581,55 @@ function buildParameterInstructions(params: FamiliemadParameters, fromSourceReci
   
   // Recipe type instructions
   if (params.recipeType && params.recipeType.trim() !== '') {
-    const recipeTypeMap: Record<string, string> = {
-      'burger': 'RET-TYPE: Generér en BØRNEVENLIG burger opskrift. Burgeren skal være nem at spise for børn, med bløde ingredienser og milde smage. Overvej mini-burgere eller burger wraps hvis det passer bedre.',
-      'pizza': 'RET-TYPE: Generér en BØRNEVENLIG pizza opskrift. Pizzaen skal være nem at lave, med ingredienser børn kan lide. Overvej mini-pizzaer eller pizza wraps.',
-      'taco': 'RET-TYPE: Generér en BØRNEVENLIG taco opskrift. Tacoen skal være nem at spise for børn, med milde smage og bløde ingredienser.',
-      'lasagne': 'RET-TYPE: Generér en BØRNEVENLIG lasagne opskrift. Lasagnen skal være klassisk familiemad med milde smage.',
-      'pasta-bolognese': 'RET-TYPE: Generér en BØRNEVENLIG pasta bolognese opskrift. Klassisk familiemad med kødsovs.',
-      'pasta-carbonara': 'RET-TYPE: Generér en BØRNEVENLIG pasta carbonara opskrift. Børnevenlig version med milde smage.',
-      'pasta-med-kylling': 'RET-TYPE: Generér en BØRNEVENLIG pasta med kylling opskrift.',
-      'risotto': 'RET-TYPE: Generér en BØRNEVENLIG risotto opskrift. Børnevenlig version med milde smage.',
-      'kylling-i-karry': 'RET-TYPE: Generér en BØRNEVENLIG kylling i karry opskrift. Klassisk børnevenlig familiemad.',
-      'boller-i-karry': 'RET-TYPE: Generér en BØRNEVENLIG boller i karry opskrift. Klassisk børnevenlig familiemad.',
-      'frikadeller': 'RET-TYPE: Generér en BØRNEVENLIG frikadeller opskrift. Klassisk børnevenlig familiemad.',
-      'hakkebof': 'RET-TYPE: Generér en BØRNEVENLIG hakkebøf opskrift. Klassisk børnevenlig familiemad.',
-      'fiskefilet': 'RET-TYPE: Generér en BØRNEVENLIG fiskefilet opskrift. Børnevenlig version med milde smage.',
-      'ovnbagt-kylling': 'RET-TYPE: Generér en BØRNEVENLIG ovnbagt kylling opskrift.',
-      'gryderet': 'RET-TYPE: Generér en BØRNEVENLIG gryderet opskrift. En simpel, velsmagende gryderet.',
-      'one-pot': 'RET-TYPE: Generér en BØRNEVENLIG one-pot opskrift. Alt laves i én gryde/pande.',
-      'wraps': 'RET-TYPE: Generér en BØRNEVENLIG wraps opskrift. Nemme at spise for børn.',
-      'suppe': 'RET-TYPE: Generér en BØRNEVENLIG suppe opskrift. Velsmagende og nem at spise.',
-      'bowl': 'RET-TYPE: Generér en BØRNEVENLIG bowl opskrift. Nem at spise med protein, kulhydrat og grønt.',
-      'omelet': 'RET-TYPE: Generér en BØRNEVENLIG omelet opskrift. Kan bruges til både morgenmad og aftensmad.',
-      'mac-and-cheese': 'RET-TYPE: Generér en BØRNEVENLIG mac and cheese opskrift. Klassisk børnefavorit.',
-      'pastasalat': 'RET-TYPE: Generér en BØRNEVENLIG pastasalat opskrift. Lun salat med pasta.',
-      'kyllingesalat': 'RET-TYPE: Generér en BØRNEVENLIG kyllingesalat opskrift. Lun salat med kylling.'
+    const recipeTypeLabels: Record<string, string> = {
+      'burger': 'burger med grønt i og ved siden af',
+      'pizza': 'pizza med grønt topping',
+      'taco': 'tacos med grønt',
+      'lasagne': 'lasagne med grønt i kødsaucen',
+      'pasta-bolognese': 'pasta bolognese',
+      'pasta-carbonara': 'pasta carbonara med grønt',
+      'pasta-med-kylling': 'pasta med kylling og grønt',
+      'risotto': 'risotto med grønt',
+      'kylling-i-karry': 'kylling i karry',
+      'boller-i-karry': 'boller i karry',
+      'frikadeller': 'frikadeller',
+      'hakkebof': 'hakkebøf',
+      'fiskefilet': 'fiskefilet',
+      'ovnbagt-kylling': 'ovnbagt kylling',
+      'gryderet': 'gryderet',
+      'one-pot': 'one-pot ret, hvor alt laves i én gryde eller pande',
+      'wraps': 'wraps',
+      'suppe': 'suppe',
+      'bowl': 'bowl med protein, kulhydrat og grønt',
+      'omelet': 'omelet',
+      'mac-and-cheese': 'mac and cheese med grønt i',
+      'pastasalat': 'pastasalat',
+      'kyllingesalat': 'kyllingesalat'
     }
-    
-    const instruction = recipeTypeMap[params.recipeType.toLowerCase()] || `RET-TYPE: Generér en BØRNEVENLIG ${params.recipeType} opskrift. Børnevenlig version med milde smage.`
-    instructions.push(instruction)
+
+    const label = recipeTypeLabels[params.recipeType.toLowerCase()] || params.recipeType
+    instructions.push(`RET-TYPE: Generér en opskrift på ${label}. Almindelig, sund version, gerne med grønt.`)
   }
   
   // Inspiration instructions
   if (!fromSourceRecipe && params.inspiration && params.inspiration.trim() !== '') {
-    instructions.push(`INSPIRATION: Brugeren ønsker en opskrift inspireret af: "${params.inspiration}". Lav en BØRNEVENLIG version af denne inspiration. Opskriften skal være familievenlig, nem at lave, og med ingredienser børn kan lide.`)
+    instructions.push(`INSPIRATION: Brugeren ønsker en opskrift inspireret af: "${params.inspiration}". Lav en almindelig, sund version, gerne med grønt, der er realistisk at lave på en hverdag.`)
   }
   
   return instructions.length > 0 
     ? `PARAMETRE-SPECIFIKKE INSTRUKTIONER:\n${instructions.map(i => `- ${i}`).join('\n')}\n\n`
     : ''
+}
+
+function pickExtraCategories(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  const allowed = new Map(EXTRA_CATEGORY_OPTIONS.map((name) => [name.toLowerCase(), name]))
+  const picked: string[] = []
+  for (const value of raw) {
+    const name = allowed.get(String(value || '').trim().toLowerCase())
+    if (name && !picked.includes(name)) picked.push(name)
+  }
+  return picked.slice(0, 3)
 }
 
 function parseGeneratedRecipe(content: string): any {
@@ -672,6 +700,7 @@ function parseGeneratedRecipe(content: string): any {
         }))
       
       return {
+        extraCategories: pickExtraCategories(recipe.categories),
         title: recipe.name,
         description: recipe.summary ? recipe.summary.replace(/<[^>]*>/g, '') : '',
         ingredients: ingredients,
@@ -719,7 +748,7 @@ function parseGeneratedRecipe(content: string): any {
       }
     }
   } catch (error) {
-    console.error('Error parsing generated Familiemad recipe:', error)
+    console.error('Error parsing generated Kalorietælling recipe:', error)
     console.error('Content:', content.substring(0, 500))
     throw new Error('Failed to parse generated recipe')
   }

@@ -95,7 +95,7 @@ function createImagePrompt(recipe: any, category: string): string {
   switch (category) {
     case 'Kalorietælling':
     case 'Familiemad':
-      prompt += 'cozy family dinner, warm lighting, rustic table setting, '
+      prompt += 'everyday home-cooked meal, natural light, generous vegetables on the plate, '
       break
     case 'Keto':
       prompt += 'modern healthy food, clean presentation, green vegetables, healthy fats, '

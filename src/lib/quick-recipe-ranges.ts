@@ -27,9 +27,9 @@ const QUICK_RANGE: Record<QuickRecipeCategory, string> = {
   'proteinrig-kost': `QUICK RECIPE: Ingen fast proteinkilde. Protein må være kylling, kalkun, fisk, æg, okse, svin eller vegetarisk. Ingen fast ret-type.`,
   familiemad: `QUICK RECIPE: Kriterierne er ikke sat til ét punkt. Variér frit inden for hele intervallet 0–3.
 - One-pot 0–3: 0 er klassisk med flere elementer. 3 er alt i én gryde eller pande.
-- Pasta/ris/kartoffel-klassiker 0–3: 0 lader grønt og protein bære retten, stadig familiemad. 3 er en tydelig klassiker med pasta, ris eller kartofler.
-- Mere grønt 0–3: 0 er minimalt grønt. 3 er grønt integreret i retten, ikke en salat ved siden af.
-- Børnefavorit 0–3: 0 er mere neutralt. 3 er en sikker vinder med kendte smage.
+- Pasta/ris/kartoffel-klassiker 0–3: 0 lader grønt og protein bære retten, stadig almindelig mad. 3 er en tydelig klassiker med pasta, ris eller kartofler.
+- Grønt 0–3: 0 er valgfrit grønt. 3 er grønt på mindst halvdelen af tallerkenen. De fleste retter bør have grønt, men det er ikke et krav.
+- Hverdagsklassiker 0–3: 0 er nye smage og køkkener fra hele verden. 3 er en velkendt klassiker.
 - Tid: ingen maksimal tidsgrænse.
 - Ingen fast ret-type eller inspiration.`,
   '5-2': `QUICK RECIPE: Ingen ekstra kriterier. Dagstypen og måltidet er rammerne. Variér frit inden for den valgte dagtypes kalorie- og stilinterval.`,

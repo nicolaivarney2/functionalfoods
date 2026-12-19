@@ -21,7 +21,7 @@ const RECIPE_CATEGORIES: RecipeCategory[] = [
   {
     id: 'familiemad',
     name: 'Kalorietælling',
-    description: 'Almindelig familiemad til vægttab — hele familien spiser med',
+    description: 'Almindelig, sund mad med grønt — til dig der tæller kalorier',
     icon: '👨‍👩‍👧‍👦',
     color: 'bg-blue-500',
     difficulty: 'Easy'
@@ -124,10 +124,11 @@ interface FamiliemadParameters {
   onePot: number // 0-3
   stivelsesKlassiker: number // 0-3
   mereGront: number // 0-3
-  bornefavorit: number // 0-3
+  bornefavorit: number // 0-3, vises som «Hverdagsklassiker»
   maxTid: 15 | 30 | 45 | null // minutes
   recipeType?: string // Predefined recipe type (burger, pizza, etc.)
-  inspiration?: string // Free text inspiration (e.g., "børneversion af burger")
+  inspiration?: string // Fritekst, fx "thai-inspireret" eller "noget med laks"
+  maaltid: 'morgenmad' | 'frokost' | 'aftensmad' | 'snacks'
 }
 
 interface KetoParameters {
@@ -281,10 +282,11 @@ export default function CreateRecipePage() {
     onePot: 1,
     stivelsesKlassiker: 2,
     mereGront: 1,
-    bornefavorit: 2,
+    bornefavorit: 1,
     maxTid: null,
     recipeType: '',
-    inspiration: ''
+    inspiration: '',
+    maaltid: 'aftensmad'
   })
 
   // Keto parameter state
@@ -1200,6 +1202,26 @@ export default function CreateRecipePage() {
               </p>
               
               <div className="space-y-6">
+                {/* Måltid: gemmes som hovedkategori */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Måltid</label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {(['morgenmad', 'frokost', 'aftensmad', 'snacks'] as const).map((maaltid) => (
+                      <button
+                        key={maaltid}
+                        onClick={() => setFamiliemadParams((prev) => ({ ...prev, maaltid }))}
+                        className={`py-2 px-3 rounded-lg transition-colors text-sm ${
+                          familiemadParams.maaltid === maaltid
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                      >
+                        {maaltid.charAt(0).toUpperCase() + maaltid.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 {/* One-pot / Gryde-agtigt */}
                 <div>
                   <div className="flex justify-between items-center mb-2">
@@ -1248,7 +1270,7 @@ export default function CreateRecipePage() {
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="text-sm font-medium text-gray-700">
-                      Mere grønt (uden at blive salat)
+                      Grønt
                     </label>
                     <span className="text-sm text-gray-500">{familiemadParams.mereGront}/3</span>
                   </div>
@@ -1261,24 +1283,24 @@ export default function CreateRecipePage() {
                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                   />
                   <div className="grid grid-cols-4 gap-1 text-xs text-gray-500 mt-1">
-                    <span className="text-center">0: Helt uden</span>
+                    <span className="text-center">0: Valgfrit</span>
                     <span className="text-center">1: Normalt</span>
                     <span className="text-center">2: Mere</span>
                     <span className="text-center">3: Meget mere</span>
                   </div>
                   <p className="text-xs text-gray-400 mt-1">
-                    {familiemadParams.mereGront === 0 && 'Ingen grøntsager - kun protein og kulhydrat (pasta/ris/kartofler)'}
-                    {familiemadParams.mereGront === 1 && 'Kun traditionelle grøntsager for retten'}
+                    {familiemadParams.mereGront === 0 && 'Grønt er valgfrit — retten må gerne være uden'}
+                    {familiemadParams.mereGront === 1 && 'Grønt i retten eller som tilbehør'}
                     {familiemadParams.mereGront === 2 && 'Flere grøntsager integreret i retten'}
-                    {familiemadParams.mereGront === 3 && 'Ekstra grøntsager integreret i sauce/fars/gryde'}
+                    {familiemadParams.mereGront === 3 && 'Grønt på mindst halvdelen af tallerkenen'}
                   </p>
                 </div>
                 
-                {/* Børnefavorit / Comfort-klassiker */}
+                {/* Hverdagsklassiker */}
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="text-sm font-medium text-gray-700">
-                      Børnefavorit / Comfort-klassiker
+                      Hverdagsklassiker
                     </label>
                     <span className="text-sm text-gray-500">{familiemadParams.bornefavorit}/3</span>
                   </div>
@@ -1291,8 +1313,8 @@ export default function CreateRecipePage() {
                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                   />
                   <div className="flex justify-between text-xs text-gray-500 mt-1">
-                    <span>0: Mere neutralt/varieret</span>
-                    <span>3: Sikker vinder-profil</span>
+                    <span>0: Nye smage fra hele verden</span>
+                    <span>3: Velkendt klassiker</span>
                   </div>
                 </div>
                 
@@ -1377,11 +1399,11 @@ export default function CreateRecipePage() {
                     type="text"
                     value={familiemadParams.inspiration || ''}
                     onChange={(e) => setFamiliemadParams(prev => ({ ...prev, inspiration: e.target.value }))}
-                    placeholder="fx. 'børneversion af burger' eller 'børnevenlig pizza'"
+                    placeholder="fx. 'thai-inspireret' eller 'noget med laks'"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                   <p className="text-xs text-gray-500 mt-1">
-                    Skriv fritekst inspiration for opskriften (fx. "børneversion af burger")
+                    Skriv fritekst inspiration for opskriften (fx. "thai-inspireret")
                   </p>
                 </div>
               </div>
